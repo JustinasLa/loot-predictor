@@ -125,6 +125,18 @@ describe("parseSavegame", () => {
     expect(parseSavegame(JSON.stringify(save)).adventure_Zeus.level).toBe(1);
   });
 
+  it("ignores an invalid adventure level when only the unrelated big chest is present", () => {
+    const save = {
+      GameSavegame: {
+        CharacterSavegame: { EquipmentChestSavegames: [{ ChestId: 1, Seed: 5 }] },
+        AdventuresSavegame: { AdventureInfos: { Greek: { UnlockedLevel: 150 } } },
+      },
+    };
+    const parsed = parseSavegame(JSON.stringify(save));
+    expect(Object.keys(parsed)).toEqual(["big"]);
+    expect(parsed.big.initialSeed).toBe(5);
+  });
+
   it("accepts saves containing only eggs and optional missing metadata", () => {
     const save = { GameSavegame: { CharacterSavegame: { PetEggSeeds: [{ EggRarity: 1, Seed: -2147483648 }] } } };
     expect(parseSavegame(JSON.stringify(save))).toEqual({ egg_Rare: { initialSeed: -2147483648, eggRarity: 1 } });
