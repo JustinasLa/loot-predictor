@@ -51,6 +51,9 @@ describe("chest-list renderer", () => {
     expect(big.querySelector(".box-check")).not.toBeNull();
     expect(egg.querySelector(".box-check")).toBeNull();
     expect(egg.querySelector(".box-badges")).toBeNull();
+    expect(big.querySelector(".box-art .box-badges")).toBeNull();
+    expect(big.querySelector(".box-badges").closest("[aria-hidden='true']")).toBeNull();
+    expect(big.querySelector(".box-badges").textContent).toBe("3 opened");
     expect([big, egg, seaport, mystery].map((tile) => tile.querySelector(".box-art").dataset.box))
       .toEqual(["big", "egg-rare", "seaport", "unknown"]);
     // The Pets group shows what each egg hatches.
@@ -68,5 +71,15 @@ describe("chest-list renderer", () => {
     expect(mystery.querySelector(".chest-fallback").textContent).toBe("M");
     expect(big.querySelector(".chest-name").textContent).toBe("Big Box");
     expect(big.textContent).toBe("3 openedBig Box");
+  });
+
+  it("includes level and opened badges in the tile text outside aria-hidden art", () => {
+    renderChestList(container, { adventure_Zeus: { level: 25, opened: 3 } }, "big", vi.fn());
+    const tile = container.querySelector(".box-tile");
+    expect(tile.querySelector(".box-art").getAttribute("aria-hidden")).toBe("true");
+    expect(tile.querySelector(".box-art .box-badges")).toBeNull();
+    expect(tile.querySelector(".box-badges").closest("[aria-hidden='true']")).toBeNull();
+    expect(tile.textContent).toContain("Lv 25");
+    expect(tile.textContent).toContain("3 opened");
   });
 });
