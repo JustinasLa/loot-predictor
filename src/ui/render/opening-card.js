@@ -1,7 +1,7 @@
 // One opening: a header, the item tiles, hidden seed details and one button.
 // The box header already names the box, so cards only carry what changes:
 // the NEXT ribbon or #number, and for adventures the level and XP.
-import { el } from "./dom.js";
+import { el, formatNumber } from "./dom.js";
 import { renderItems } from "./items.js";
 
 export function predictionDetails(open) {
@@ -51,8 +51,6 @@ function cardTitle({ number, count, past }) {
   title.setAttribute("aria-label", `Opening ${number}`);
   return title;
 }
-
-const formatNumber = (value) => value.toLocaleString("en-US");
 
 export function openingCard(open, { number, count, onOpen, container, past = false }) {
   const box = el("article", past ? "open-box panel is-past" : "open-box panel");

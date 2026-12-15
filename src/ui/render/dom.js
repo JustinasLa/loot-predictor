@@ -7,6 +7,11 @@ export function el(tag, className, text) {
   return node;
 }
 
+/** One grouping format for every count rendered in the English UI. */
+export function formatNumber(value) {
+  return Number(value).toLocaleString("en-US");
+}
+
 export function countLabel(count, singular, plural = `${singular}s`) {
   return `${count} ${count === 1 ? singular : plural}`;
 }
