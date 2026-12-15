@@ -72,10 +72,12 @@ export function parseSavegame(text) {
   const adventureInfos = optionalObject(adventures.AdventureInfos, "AdventureInfos");
   for (const [name, cardId] of [["Greek", "adventure_Zeus"], ["Pirates", "adventure_Pirate"]]) {
     const info = optionalObject(adventureInfos[name], `AdventureInfos.${name}`);
-    const unlocked = info.UnlockedLevel;
-    // Keep the legacy convention that a saved level of zero starts at level one.
-    const level = unlocked === undefined || unlocked === 0 ? 1 : validateLevel(unlocked, `AdventureInfos.${name}.UnlockedLevel`);
-    if (Object.hasOwn(cardStates, cardId)) cardStates[cardId].level = level;
+    if (Object.hasOwn(cardStates, cardId)) {
+      const unlocked = info.UnlockedLevel;
+      // Keep the legacy convention that a saved level of zero starts at level one.
+      const level = unlocked === undefined || unlocked === 0 ? 1 : validateLevel(unlocked, `AdventureInfos.${name}.UnlockedLevel`);
+      cardStates[cardId].level = level;
+    }
   }
 
   if (Object.keys(cardStates).length === 0) throw new Error("savegame contains no supported chests or eggs");
