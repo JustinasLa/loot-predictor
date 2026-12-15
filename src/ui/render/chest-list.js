@@ -65,8 +65,12 @@ export function renderChestList(container, cardStates, activeId, onSelect) {
     const badges = el("span", "box-badges");
     if (state.level) badges.append(el("span", "badge badge--level", `Lv ${state.level}`));
     if (state.opened) badges.append(el("span", "badge badge--opened", `${state.opened} opened`));
-    if (badges.childElementCount) art.append(badges);
-    row.append(art, el("span", "chest-name", presentation.name));
+    const visual = el("span", "box-tile-visual");
+    visual.append(art);
+    // Keep the badges outside the aria-hidden art frame so screen readers
+    // include the level and opened count in the tile's accessible name.
+    if (badges.childElementCount) visual.append(badges);
+    row.append(visual, el("span", "chest-name", presentation.name));
     if (id.startsWith("egg_")) {
       const pets = petPeek(id);
       if (pets) row.append(pets);
