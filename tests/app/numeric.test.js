@@ -40,7 +40,7 @@ describe("numeric controls", () => {
     expect(stored().ui.count).toBe("5");
     input("#seed", 456);
     expect(stored().live.big.seed).toBe(456);
-    expect($("#out").textContent).toContain("preview count must be an integer");
+    expect($("#out").textContent).toContain("Boxes to show must be an integer");
   });
 
   it("rejects a browser's malformed number instead of treating it as an unlimited cap", async () => {
@@ -76,13 +76,13 @@ describe("numeric controls", () => {
     input("#preview-level", value, "input");
     dispatch('.open-btn[data-open="5"]');
     expect(stored().live.adventure_Zeus).toMatchObject({ seed: 42, opened: 0, history: [] });
-    expect($("#out").textContent).toContain("level must be an integer");
+    expect($("#out").textContent).toContain("Level must be an integer");
   });
 
   it.each([0, -1, 1.5, 201])("rejects preview count %s", async (value) => {
     await init(restored());
     input("#count", value);
-    expect($("#out").textContent).toContain("preview count must be an integer");
+    expect($("#out").textContent).toContain("Boxes to show must be an integer");
     expect(stored().live.big.seed).toBe(42);
   });
 
@@ -103,5 +103,24 @@ describe("numeric controls", () => {
     expect(findModule.findAllPathsAsync).not.toHaveBeenCalled();
     expect($("#find-out .error-box")).not.toBeNull();
     expect($("#find-run").disabled).toBe(false);
+  });
+
+  it("names visible labels in numeric errors without exposing MAX_SAFE_INTEGER", async () => {
+    await init(restored({ ui: { cardId: "adventure_Zeus" } }));
+    input("#xp-openings", 0);
+    dispatch("#xp-search");
+    expect($("#xp-out").textContent).toContain("Keys I have");
+    expect($("#xp-out").textContent).not.toContain(String(Number.MAX_SAFE_INTEGER));
+
+    await init(restored({ ui: { cardId: "adventure_Zeus" } }));
+    target("Ring_Bronze");
+    input("#find-maxdepth", 0);
+    dispatch("#find-run");
+    expect($("#find-out").textContent).toContain("Find: max opens");
+    expect($("#find-out").textContent).not.toContain(String(Number.MAX_SAFE_INTEGER));
+
+    await init(restored());
+    input("#vault", 101, "change");
+    expect($("#settings-error").textContent).toContain("Key drop %");
   });
 });

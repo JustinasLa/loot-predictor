@@ -129,7 +129,7 @@ describe("marking openings", () => {
     dispatch('.open-btn[data-open="10"]');
     expect(stored().live.big.opened).toBe(15);
     input("#count", 0);
-    expect($("#out").textContent).toContain("preview count must be an integer");
+    expect($("#out").textContent).toContain("Boxes to show must be an integer");
   });
 
   it("caps a custom opening batch at 10000", async () => {

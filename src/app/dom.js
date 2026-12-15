@@ -12,10 +12,10 @@ export function numberField(selector, validate, fallback) {
   const value = field.value.trim();
   if (value === "" && fallback !== undefined) return fallback;
   if (value === "") throw new Error("Enter a value for " + label + ".");
-  return validate(Number(value));
+  return validate(Number(value), label);
 }
 
-export const positiveInteger = (value) => validateInteger(value, "openings", 1);
+export const positiveInteger = (value, label = "openings") => validateInteger(value, label, 1);
 export const vaultValue = () => numberField("#vault", validateVaultPercentage, 0);
 
 /**
