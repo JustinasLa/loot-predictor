@@ -9,10 +9,44 @@ import { parseSavegame } from "../src/save/parse.js";
 import { predictChain } from "../src/loot/simulate.js";
 import { validateInteger } from "../src/validation.js";
 
+const USAGE = "usage: node tools/predict.mjs <savegame.json> [cardId] [count]";
+const SUPPORTED_CHEST_IDS = [
+  "small", "big", "clan", "pet",
+  "event_SeaPort", "event_Space", "event_Mine", "event_MiddleAges", "event_Alchemist",
+  "adventure_Zeus", "adventure_Pirate",
+  "egg_Rare", "egg_Epic", "egg_Legendary", "egg_Ultimate",
+];
+
+function helpText() {
+  return [
+    USAGE,
+    "       node tools/predict.mjs --help",
+    "",
+    "Predict upcoming chest contents from a savegame export.",
+    "With no cardId, lists every chest/egg found in the save.",
+    `Supported chest IDs: ${SUPPORTED_CHEST_IDS.join(", ")}`,
+    "Example:",
+    "  node tools/predict.mjs savegame.json big 5",
+  ].join("\n");
+}
+
 function main() {
-  const [file, cardId, countArg] = process.argv.slice(2);
+  const args = process.argv.slice(2);
+  if (args.some((arg) => arg === "-h" || arg === "--help")) {
+    console.log(helpText());
+    return 0;
+  }
+  const unknownOption = args.find(
+    (arg, index) => arg.startsWith("--") || (index === 0 && arg.startsWith("-") && arg !== "-"),
+  );
+  if (unknownOption) {
+    console.error(`unknown option: ${unknownOption}`);
+    console.error(USAGE);
+    return 1;
+  }
+  const [file, cardId, countArg] = args;
   if (!file) {
-    console.error("usage: node tools/predict.mjs <savegame.json> [cardId] [count]");
+    console.error(USAGE);
     return 1;
   }
 

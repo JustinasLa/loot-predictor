@@ -30,6 +30,25 @@ describe("CLI", () => {
     expect(read).not.toHaveBeenCalled();
   });
 
+  it.each(["--help", "-h"])("prints help and exits successfully for %s", async (flag) => {
+    await expect(run(flag)).rejects.toThrow("exit:0");
+    const lines = output.mock.calls.flat().join("\n");
+    expect(lines).toContain("usage:");
+    expect(lines).toContain("--help");
+    expect(lines).toContain("Supported chest IDs:");
+    expect(lines).toContain("big");
+    expect(lines).toContain("savegame.json big 5");
+    expect(read).not.toHaveBeenCalled();
+  });
+
+  it("rejects unknown options with usage instead of reading them as a file", async () => {
+    await expect(run("--verbose")).rejects.toThrow("exit:1");
+    expect(error).toHaveBeenCalledWith("unknown option: --verbose");
+    expect(error).toHaveBeenCalledWith(expect.stringContaining("usage:"));
+    expect(read).not.toHaveBeenCalled();
+    expect(output).not.toHaveBeenCalled();
+  });
+
   it("lists seed, opening count and optional level for chests and eggs", async () => {
     await expect(run("save.json")).rejects.toThrow("exit:0");
     expect(read).toHaveBeenCalledWith("save.json", "utf8");
