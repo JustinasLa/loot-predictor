@@ -3,6 +3,7 @@ import { findAllPathsAsync, findItemLinearAsync } from "../solver/find-items.js"
 import { getAvailableItemsForChest } from "../loot/items.js";
 import { validateLevel } from "../validation.js";
 import { renderItemPicker, renderFindResult, renderError } from "../ui/render.js";
+import { formatNumber } from "../ui/render/dom.js";
 import { itemSprites } from "../ui/render/item-picker.js";
 import { getItemPresentation } from "../ui/presentation.js";
 import { bindChipsToSelect } from "../ui/components/chips.js";
@@ -200,7 +201,7 @@ export async function runFind() {
     const controls = {
       shouldStop: () => run.stopped || state.findRun !== run || !contextMatches(run, "find"),
       onProgress: (nodes) => {
-        if (state.findRun === run && contextMatches(run, "find")) $("#find-status").textContent = `Looking… · ${nodes.toLocaleString()} checked`;
+        if (state.findRun === run && contextMatches(run, "find")) $("#find-status").textContent = `Looking… · ${formatNumber(nodes)} checked`;
       }
     };
     const solved = isAdventure(cardId)
