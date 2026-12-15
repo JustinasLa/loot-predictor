@@ -121,7 +121,7 @@ describe("search lifecycle and route safety", () => {
     $("#preview-level").value = "101";
     action.click();
     expect(stored().live.adventure_Zeus.opened).toBe(0);
-    expect($("#out").textContent).toContain("level must be an integer");
+    expect($("#out").textContent).toContain("Level must be an integer");
   });
 
   it.each([1, 0])("guards a pending XP route when a max-level edit has not emitted an event (%s)", async (level) => {

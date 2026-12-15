@@ -11,7 +11,7 @@ import { renderRail } from "./navigation.js";
 
 export const MAX_PREVIEW = 200;
 export const previewCount = () =>
-  numberField("#count", (value) => validateInteger(value, "preview count", 1, MAX_PREVIEW), 5);
+  numberField("#count", (value, label) => validateInteger(value, label, 1, MAX_PREVIEW), 5);
 
 // For adventure boxes, the level field previews (and opens) at a level other
 // than the box's current one. It stays put across opens on the same box and

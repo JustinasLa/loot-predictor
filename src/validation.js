@@ -6,7 +6,8 @@ const supportedCardIds = new Set([
 
 export function validateInteger(value, label = "value", min = 0, max = Number.MAX_SAFE_INTEGER) {
   if (!Number.isSafeInteger(value) || value < min || value > max) {
-    throw new RangeError(`${label} must be an integer from ${min} to ${max}`);
+    const range = max === Number.MAX_SAFE_INTEGER ? `at least ${min}` : `from ${min} to ${max}`;
+    throw new RangeError(`${label} must be an integer ${range}`);
   }
   return value;
 }
