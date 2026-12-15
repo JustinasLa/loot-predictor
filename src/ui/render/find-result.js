@@ -2,6 +2,7 @@
 // wanted items marked "Yours!". Returns what happened, so the app can offer
 // the right follow-up actions outside the result container.
 import { el, countLabel } from "./dom.js";
+import { getItemPresentation } from "../presentation.js";
 import { openingCard } from "./opening-card.js";
 import { itemSprites } from "./item-picker.js";
 
@@ -94,7 +95,10 @@ export function renderFindResult(container, result, targets, onOpen, cardId) {
     const opens = result.missing ? result.opens : result.maxDepth;
     const missing = (result.missing ?? [...byName.keys()]).map((name) => byName.get(name) ?? asItem(name));
     const miss = banner("find-miss", `Not in the next ${opens.toLocaleString()} ${opens === 1 ? "open" : "opens"}.`, "alert");
-    miss.append(itemSprites(missing));
+    miss.append(
+      el("span", "sr-only", `Missing: ${missing.map((entry) => getItemPresentation(entry).name).join(", ")}.`),
+      itemSprites(missing)
+    );
     container.append(miss);
     return "missing";
   }

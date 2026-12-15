@@ -16,10 +16,12 @@ describe("find-result renderer", () => {
     expect(renderFindResult(container, { found: false, opens: 10, missing: ["A", "B"] }, [item("A", "Epic"), "B"])).toBe("missing");
     expect(container.querySelector(".find-banner-text").textContent).toBe("Not in the next 10 opens.");
     expect(container.querySelector('[role="alert"]')).not.toBeNull();
+    expect(container.querySelector(".find-miss .sr-only").textContent).toBe("Missing: A, B.");
     const tiles = container.querySelectorAll(".find-sprites .item-tile");
     expect([...tiles].map((tile) => tile.dataset.rarity)).toEqual(["Epic", "None"]);
     renderFindResult(container, { found: false, maxDepth: 5 }, ["Ring_Bronze"]);
     expect(container.querySelector(".find-banner-text").textContent).toBe("Not in the next 5 opens.");
+    expect(container.querySelector(".find-miss .sr-only").textContent).toBe("Missing: Bronze Ring.");
     expect(container.querySelectorAll(".find-sprites .item-tile")).toHaveLength(1);
     renderFindResult(container, { found: false, opens: 1, missing: ["Tool_LaserGun"] }, []);
     expect(container.querySelector(".find-banner-text").textContent).toBe("Not in the next 1 open.");
