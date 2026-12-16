@@ -1,5 +1,5 @@
 import { simulateAdventureChestOpening, predictChain } from "../loot/simulate.js";
-import { splitCardId } from "../loot/items.js";
+import { splitCardId, getAvailableItemsForChest } from "../loot/items.js";
 import {
   validateCardId, validateInteger, validateLevel, validateSeed, validateVaultPercentage
 } from "../validation.js";
@@ -8,6 +8,17 @@ import { yieldToHost } from "./yield-to-host.js";
 const neverStop = () => false;
 const ignoreProgress = () => {};
 const DEFAULT_ASYNC_MAX_NODES = 100000;
+const KEY_ICON_NAMES = ["ZeusKeyIcon", "PirateKeyIcon"];
+
+function validateTargets(targets, cardId) {
+  if (!Array.isArray(targets) || targets.some((target) => typeof target !== "string")) {
+    throw new TypeError("targets must be an array of item names");
+  }
+  const available = new Set(getAvailableItemsForChest(cardId).map((item) => item.baseName));
+  for (const key of KEY_ICON_NAMES) available.add(key);
+  const unique = [...new Set(targets)];
+  return { targets: unique, unreachable: unique.filter((target) => !available.has(target)) };
+}
 
 function validateBudget(maxNodes) {
   if (maxNodes !== Infinity) validateInteger(maxNodes, "maxNodes");
@@ -58,8 +69,9 @@ function* searchLinear(startSeed, cardId, targets, {
   if (level !== undefined) validateLevel(level);
   validateVaultPercentage(vaultPercentage);
   validateBudget(maxNodes);
+  const checked = validateTargets(targets, cardId);
 
-  const remaining = new Set(targets);
+  const remaining = new Set(checked.targets);
   const path = [];
   let seed = startSeed;
   let nodesVisited = 0;
@@ -69,6 +81,12 @@ function* searchLinear(startSeed, cardId, targets, {
 
   if (remaining.size === 0) {
     return { found: true, opens: 0, path, cost: 0, ...status(0, false, false, maxNodes) };
+  }
+  if (checked.unreachable.length > 0) {
+    return {
+      found: false, opens: 0, path: [], cost: 0, missing: [...remaining],
+      unreachable: checked.unreachable, ...status(0, false, false, maxNodes)
+    };
   }
 
   for (let attempt = 1; attempt <= limit; attempt++) {
@@ -118,12 +136,19 @@ function* searchAdventure({
   validateInteger(maxDepth, "maxDepth");
   validateVaultPercentage(vaultPercentage);
   validateBudget(maxNodes);
+  const checked = validateTargets(targets, cardId);
 
-  const targetSet = new Set(targets);
+  const targetSet = new Set(checked.targets);
   const emptyPath = { path: [], cost: 0 };
   if (targetSet.size === 0) {
     return {
       found: true, shortest: emptyPath, cheapest: emptyPath, same: true, solutions: 1,
+      maxDepth, ...status(0, false, false, maxNodes)
+    };
+  }
+  if (checked.unreachable.length > 0) {
+    return {
+      found: false, missing: [...targetSet], unreachable: checked.unreachable,
       maxDepth, ...status(0, false, false, maxNodes)
     };
   }

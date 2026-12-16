@@ -27,10 +27,10 @@ describe("linear item search", () => {
   });
 
   it("reports only missing targets after reaching the limit and supports a zero limit", () => {
-    expect(findItemLinear(42, "egg_Rare", ["Pet_GoldenRetriever", "Never"], { limit: 1 }))
-      .toMatchObject({ found: false, opens: 1, path: [], missing: ["Never"], complete: true });
-    expect(findItemLinear(42, "big", ["Never"], { limit: 0 }))
-      .toMatchObject({ found: false, opens: 0, path: [], missing: ["Never"], complete: true });
+    expect(findItemLinear(42, "egg_Rare", ["Pet_GoldenRetriever", "Pet_HouseCat"], { limit: 1 }))
+      .toMatchObject({ found: false, opens: 1, path: [], missing: ["Pet_HouseCat"], complete: true });
+    expect(findItemLinear(42, "big", ["Tool_ChopSticks"], { limit: 0 }))
+      .toMatchObject({ found: false, opens: 0, path: [], missing: ["Tool_ChopSticks"], complete: true });
   });
 
   it("forwards adventure options and reports vault keys as hits", () => {
@@ -49,36 +49,36 @@ describe("adventure item search", () => {
   });
 
   it("searches every permitted level, bounds depth and honours stop", () => {
-    const result = findAllPaths({ ...options, maxLevel: 4, targets: ["Never"], maxDepth: 1 });
+    const result = findAllPaths({ ...options, maxLevel: 4, targets: ["Ring_Thunder"], maxDepth: 1 });
     expect(result).toMatchObject({ found: false, maxDepth: 1, nodesVisited: 4, complete: true });
-    expect(findAllPaths({ ...options, targets: ["Never"], shouldStop: () => true }))
+    expect(findAllPaths({ ...options, targets: ["Ring_Thunder"], shouldStop: () => true }))
       .toMatchObject({ found: false, maxDepth: 10, nodesVisited: 0, stopped: true, complete: false });
   });
 
   it("includes intermediate levels as well as the maximum", () => {
-    expect(findAllPaths({ ...options, maxLevel: 6, targets: ["Never"], maxDepth: 1 }))
+    expect(findAllPaths({ ...options, maxLevel: 6, targets: ["Ring_Thunder"], maxDepth: 1 }))
       .toMatchObject({ found: false, maxDepth: 1, nodesVisited: 6 });
     expect(simulateAdventureChestOpening.mock.calls.map(([, level]) => level)).toEqual([1, 2, 3, 4, 5, 6]);
   });
 
   it("keeps collected sets distinct when two routes reach the same seed", () => {
     simulateAdventureChestOpening.mockImplementation((seed, level) => {
-      if (seed === 42) return { nextSeed: 1, items: [item(level === 1 ? "A" : "B")] };
-      return { nextSeed: 2, items: [item("A")] };
+      if (seed === 42) return { nextSeed: 1, items: [item(level === 1 ? "Ring_Bronze" : "Ring_Plaster")] };
+      return { nextSeed: 2, items: [item("Ring_Bronze")] };
     });
-    const result = findAllPaths({ ...options, maxLevel: 4, targets: ["A", "B"], maxDepth: 2 });
+    const result = findAllPaths({ ...options, maxLevel: 4, targets: ["Ring_Bronze", "Ring_Plaster"], maxDepth: 2 });
     expect(result.found).toBe(true);
-    expect(result.shortest.path.map((step) => step.hits)).toEqual([["B"], ["A"]]);
+    expect(result.shortest.path.map((step) => step.hits)).toEqual([["Ring_Plaster"], ["Ring_Bronze"]]);
   });
 
   it("compares shortest and cheapest routes when keys pay for extra openings", () => {
     simulateAdventureChestOpening.mockImplementation((seed, level) => {
       if (seed === 42) return level === 1
-        ? { nextSeed: 1, items: [item("A")] }
+        ? { nextSeed: 1, items: [item("Ring_Bronze")] }
         : { nextSeed: 2, items: [item("ZeusKeyIcon")] };
-      return { nextSeed: 3, items: [item("A"), item("ZeusKeyIcon")] };
+      return { nextSeed: 3, items: [item("Ring_Bronze"), item("ZeusKeyIcon")] };
     });
-    const result = findAllPaths({ ...options, maxLevel: 4, targets: ["A"], maxDepth: 3 });
+    const result = findAllPaths({ ...options, maxLevel: 4, targets: ["Ring_Bronze"], maxDepth: 3 });
     expect(result).toMatchObject({ found: true, same: false });
     expect(result.shortest).toMatchObject({ cost: 1, path: [expect.anything()] });
     expect(result.cheapest.cost).toBe(0);
@@ -86,8 +86,8 @@ describe("adventure item search", () => {
   });
 
   it("prunes equivalent repeated states and avoids cycles", () => {
-    simulateAdventureChestOpening.mockImplementation((seed) => ({ nextSeed: seed, items: [item("Unwanted")] }));
-    expect(findAllPaths({ ...options, targets: ["Never"], maxDepth: 5 }))
+    simulateAdventureChestOpening.mockImplementation((seed) => ({ nextSeed: seed, items: [item("Ring_Rubber")] }));
+    expect(findAllPaths({ ...options, targets: ["Ring_Thunder"], maxDepth: 5 }))
       .toMatchObject({ found: false, maxDepth: 5, nodesVisited: 5 });
   });
 
@@ -99,11 +99,11 @@ describe("adventure item search", () => {
         ? { nextSeed: 3, items: [] }
         : { nextSeed: 2, items: [item("ZeusKeyIcon")] };
       if (seed === 2) return { nextSeed: 3, items: [item("ZeusKeyIcon")] };
-      return { nextSeed: 4, items: [item("Target"), item("ZeusKeyIcon")] };
+      return { nextSeed: 4, items: [item("Ring_Bronze"), item("ZeusKeyIcon")] };
     });
-    const result = findAllPaths({ ...options, maxLevel: 1, targets: ["Target"], vaultPercentage: 100, maxDepth: 3 });
+    const result = findAllPaths({ ...options, maxLevel: 1, targets: ["Ring_Bronze"], vaultPercentage: 100, maxDepth: 3 });
     // Use levels 1 and 4 so the first state really has two available routes.
-    const branched = findAllPaths({ ...options, maxLevel: 4, targets: ["Target"], vaultPercentage: 100, maxDepth: 3 });
+    const branched = findAllPaths({ ...options, maxLevel: 4, targets: ["Ring_Bronze"], vaultPercentage: 100, maxDepth: 3 });
     expect(result.cheapest.cost).toBe(1);
     expect(branched.cheapest.cost).toBe(0);
     expect(branched.cheapest.path).toHaveLength(3);
@@ -116,9 +116,9 @@ describe("adventure item search", () => {
         : { nextSeed: 2, items: [item("ZeusKeyIcon")] };
       if (seed === 1) return { nextSeed: 3, items: [] };
       if (seed === 2) return { nextSeed: 3, items: [item("ZeusKeyIcon")] };
-      return { nextSeed: 4, items: [item("Target")] };
+      return { nextSeed: 4, items: [item("Ring_Bronze")] };
     });
-    const result = findAllPaths({ ...options, maxLevel: 2, targets: ["Target"], maxDepth: 3 });
+    const result = findAllPaths({ ...options, maxLevel: 2, targets: ["Ring_Bronze"], maxDepth: 3 });
     expect(result.shortest.path).toHaveLength(3);
     expect(result.cheapest.path).toHaveLength(3);
     expect(result.cheapest.cost).toBe(1);
