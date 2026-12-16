@@ -6,6 +6,7 @@ const html = bodyHtml();
 import { renderChestList, renderItemPicker, renderResults, renderError } from "../src/ui/render.js";
 import { item } from "./fixtures.js";
 import { initSteppers } from "../src/ui/components/stepper.js";
+import { readFileSync } from "node:fs";
 
 // Stepper buttons get their names from one rule in stepper.js.
 const mountShell = () => {
@@ -206,6 +207,26 @@ describe("accessible game artwork", () => {
       expect(drop.querySelector(".item-rarity").textContent).toBe(rarity);
     }
     expect(container.querySelector(".open-card-btn").textContent).toBe("I opened it!");
+  });
+});
+
+describe("hidden prediction details", () => {
+  it("removes the details summary from layout and Tab order unless seed details are on", () => {
+    const style = document.createElement("style");
+    // Vitest runs from the repo root; CSS ?raw imports come back empty here.
+    style.textContent = readFileSync("src/ui/styles/opening-card.css", "utf8");
+    const container = document.createElement("div");
+    document.body.append(style, container);
+    renderResults(container, "big", [{ open: 1, seed: 42, nextSeed: 1, items: [item()] }], () => {});
+    const details = container.querySelector(".prediction-details");
+    expect(details.querySelector("summary")).not.toBeNull();
+    // display:none keeps every control inside out of the Tab order.
+    expect(getComputedStyle(details).display).toBe("none");
+    document.body.dataset.details = "off";
+    expect(getComputedStyle(details).display).toBe("none");
+    document.body.dataset.details = "on";
+    expect(getComputedStyle(details).display).not.toBe("none");
+    delete document.body.dataset.details;
   });
 });
 

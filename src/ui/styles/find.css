@@ -127,7 +127,8 @@
 }
 .route-pill:hover .route-pill-text { background: var(--panel-row); }
 .route-pill:has(input:checked) .route-pill-text {
-  background: var(--primary); color: #fff; text-shadow: 0 2px 0 rgb(0 0 0 / .2);
+  background: var(--primary); color: #fff; text-shadow: 0 2px 0 var(--display-stroke);
+  -webkit-text-stroke: 3px var(--display-stroke); paint-order: stroke fill;
   box-shadow: inset 0 -4px 0 var(--primary-lip);
 }
 .route-pill:has(input:focus-visible) .route-pill-text { box-shadow: var(--focus); }

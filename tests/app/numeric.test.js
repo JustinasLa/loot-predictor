@@ -32,6 +32,7 @@ describe("numeric controls", () => {
 
   it("persists valid seed advances and history when the preview count is invalid", async () => {
     await init(restored());
+    $("#history-section").open = true;
     input("#count", 201);
     dispatch('.open-btn[data-open="5"]');
     expect(stored().live.big.opened).toBe(5);

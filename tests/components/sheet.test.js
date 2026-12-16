@@ -16,6 +16,14 @@ beforeEach(async () => {
         <button id="last" data-sheet-action>Go</button>
       </div>
     </div>
+    <div id="details-sheet" class="sheet-layer is-hidden">
+      <div class="sheet" role="dialog" aria-modal="true">
+        <button id="close-x" data-sheet-close aria-label="Close">x</button>
+        <details id="advanced"><summary id="advanced-summary">Advanced</summary>
+          <div><label>Show <input id="inside" type="checkbox" /></label></div>
+        </details>
+      </div>
+    </div>
     <div id="empty-sheet" class="sheet-layer is-hidden"><div class="sheet"><p>Nothing to focus</p></div></div>`;
   sheet = await import("../../src/ui/components/sheet.js");
   sheet.initSheets();
@@ -96,6 +104,29 @@ describe("sheet component", () => {
     key("Escape");
     expect(sheet.isSheetOpen("demo-sheet")).toBe(false);
     expect(document.activeElement).toBe($("#first"));
+  });
+
+  it("keeps Tab inside the sheet when the last control sits in a closed <details>", () => {
+    sheet.openSheet("details-sheet");
+    $("#advanced-summary").focus();
+    expect(key("Tab").defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe($("#close-x"));
+    expect(key("Tab", true).defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe($("#advanced-summary"));
+    $("#advanced").open = true;
+    $("#advanced-summary").focus();
+    expect(key("Tab").defaultPrevented).toBe(false);
+    $("#inside").focus();
+    expect(key("Tab").defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe($("#close-x"));
+  });
+
+  it("makes the skip link inert while a sheet is open", () => {
+    document.body.insertAdjacentHTML("afterbegin", '<a class="skip-link" href="#main-content">Skip</a>');
+    sheet.openSheet("demo-sheet");
+    expect($(".skip-link").hasAttribute("inert")).toBe(true);
+    sheet.closeSheet("demo-sheet");
+    expect($(".skip-link").hasAttribute("inert")).toBe(false);
   });
 
   it("ignores keys with no open sheet or a detached sheet", () => {

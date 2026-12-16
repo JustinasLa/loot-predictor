@@ -33,7 +33,12 @@
   background: var(--go) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' d='M9.3 16.6 4.9 12.2a1.9 1.9 0 1 1 2.7-2.7l2.6 2.6 6.2-6.2a1.9 1.9 0 1 1 2.7 2.7l-7.6 7.6a1.6 1.6 0 0 1-2.2.4Z'/%3E%3C/svg%3E") center/68% no-repeat;
   border: 3px solid #fff; box-shadow: 0 3px 0 var(--go-lip);
 }
-.box-badges { position: absolute; left: 4px; bottom: 6px; display: flex; flex-wrap: wrap; gap: 3px; z-index: 1; }
+/* Badges follow the name in the DOM (so the tile's name reads them) but share the art's grid cell. */
+.box-tile > .box-art, .box-tile > .box-badges { grid-area: 1 / 1; }
+.box-badges {
+  align-self: end; justify-self: start; margin: 0 0 6px 4px;
+  position: relative; display: flex; flex-wrap: wrap; gap: 3px; z-index: 1;
+}
 .box-badges .badge { font-size: 13px; font-weight: 800; padding: 3px 6px; }
 
 /* Pets group: a peek at the pets each egg hatches. */

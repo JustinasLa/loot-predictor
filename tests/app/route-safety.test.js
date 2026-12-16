@@ -73,6 +73,7 @@ describe("search lifecycle and route safety", () => {
 
   it("bounds route history while preserving every committed step and the final seed", async () => {
     await init(restored({ ui: { cardId: "adventure_Zeus" } }));
+    $("#history-section").open = true;
     const chain = predictChain(42, "adventure_Zeus", 101, { level: 4 });
     xpModule.findOptimalXpPath.mockResolvedValueOnce({ path: chain.map((open) => ({ ...open, usedSeed: open.seed, level: 4, xp: 4 })), xp: 404, nodesVisited: 101 });
     await xpRoute(101);

@@ -62,11 +62,13 @@ export function renderChestList(container, cardStates, activeId, onSelect) {
       check.setAttribute("aria-hidden", "true");
       art.append(check);
     }
+    row.append(art, el("span", "chest-name", presentation.name));
+    // Badges sit outside the silent art so the tile's name includes them;
+    // CSS lays them over the art's corner.
     const badges = el("span", "box-badges");
     if (state.level) badges.append(el("span", "badge badge--level", `Lv ${state.level}`));
     if (state.opened) badges.append(el("span", "badge badge--opened", `${state.opened} opened`));
-    if (badges.childElementCount) art.append(badges);
-    row.append(art, el("span", "chest-name", presentation.name));
+    if (badges.childElementCount) row.append(badges);
     if (id.startsWith("egg_")) {
       const pets = petPeek(id);
       if (pets) row.append(pets);

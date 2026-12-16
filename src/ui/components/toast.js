@@ -1,6 +1,7 @@
 // One-line confirmation toasts in the #toast-region live region. A toast can
 // carry a small picture and one action button (e.g. Undo), and then stays up
-// a little longer so the button can be reached.
+// a little longer so the button can be reached. Hover or focus holds a toast
+// open; the countdown restarts when both leave.
 export const TOAST_MS = 2500;
 export const ACTION_TOAST_MS = 5000;
 let timer = null;
@@ -52,6 +53,22 @@ export function showToast(text, doc = document, options = {}) {
     clearTimeout(timer);
     hide();
   };
+  let hovered = false;
+  let focused = false;
+  const hold = () => {
+    if (!toast.isConnected) return;
+    clearTimeout(timer);
+    const held = hovered || focused;
+    toast.classList.toggle("is-held", held);
+    if (!held) {
+      toast.classList.add("is-resumed");
+      timer = setTimeout(hide, ms);
+    }
+  };
+  toast.addEventListener("mouseenter", () => { hovered = true; hold(); });
+  toast.addEventListener("mouseleave", () => { hovered = false; hold(); });
+  toast.addEventListener("focusin", () => { focused = true; hold(); });
+  toast.addEventListener("focusout", (event) => { focused = toast.contains(event.relatedTarget); hold(); });
   region.replaceChildren(toast);
   timer = setTimeout(hide, ms);
   return toast;

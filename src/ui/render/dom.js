@@ -7,8 +7,13 @@ export function el(tag, className, text) {
   return node;
 }
 
+/** Every number the app shows: en-US grouping to match the English copy. */
+export function formatNumber(value, options) {
+  return value.toLocaleString("en-US", options);
+}
+
 export function countLabel(count, singular, plural = `${singular}s`) {
-  return `${count} ${count === 1 ? singular : plural}`;
+  return `${formatNumber(count)} ${count === 1 ? singular : plural}`;
 }
 
 /** The first rarity of a combined label ("Legendary / Ultimate" -> "Legendary"). */

@@ -18,13 +18,18 @@ describe("find-result renderer", () => {
     expect(container.querySelector('[role="alert"]')).not.toBeNull();
     const tiles = container.querySelectorAll(".find-sprites .item-tile");
     expect([...tiles].map((tile) => tile.dataset.rarity)).toEqual(["Epic", "None"]);
+    // The sprites are aria-hidden; the alert itself names every missing item.
+    const alert = container.querySelector('[role="alert"]');
+    expect(alert.querySelector(".find-sprites").getAttribute("aria-hidden")).toBe("true");
+    expect(alert.querySelector(".sr-only").textContent).toBe("Missing: A, B.");
     renderFindResult(container, { found: false, maxDepth: 5 }, ["Ring_Bronze"]);
     expect(container.querySelector(".find-banner-text").textContent).toBe("Not in the next 5 opens.");
     expect(container.querySelectorAll(".find-sprites .item-tile")).toHaveLength(1);
+    expect(container.querySelector('[role="alert"] .sr-only').textContent).toBe("Missing: Bronze Ring.");
     renderFindResult(container, { found: false, opens: 1, missing: ["Tool_LaserGun"] }, []);
     expect(container.querySelector(".find-banner-text").textContent).toBe("Not in the next 1 open.");
     renderFindResult(container, { found: false, opens: 12345, missing: ["A"] }, []);
-    expect(container.querySelector(".find-banner-text").textContent).toBe(`Not in the next ${(12345).toLocaleString()} opens.`);
+    expect(container.querySelector(".find-banner-text").textContent).toBe("Not in the next 12,345 opens.");
   });
 
   it.each([

@@ -1,6 +1,6 @@
 // Barrel for the renderers. DOM construction lives in src/ui/render/*;
 // game calculations stay in the prediction engine. Frozen after the foundation.
-export { el, countLabel, rarityTone, artwork } from "./render/dom.js";
+export { el, countLabel, formatNumber, rarityTone, artwork } from "./render/dom.js";
 export { itemQuantity, appendItemContent, renderItems } from "./render/items.js";
 export { predictionDetails, markButton, openingCard } from "./render/opening-card.js";
 export { renderResults } from "./render/predictions.js";

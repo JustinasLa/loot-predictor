@@ -83,7 +83,11 @@
   color: #fff; background: var(--ink); white-space: nowrap;
 }
 .badge--level { background: #1a1f26; }
-.badge--opened { background: var(--primary); box-shadow: 0 2px 0 var(--primary-lip); }
+/* Small white text on light blue needs a dark outline to reach 4.5:1. */
+.badge--opened {
+  background: var(--primary); box-shadow: 0 2px 0 var(--primary-lip);
+  -webkit-text-stroke: 3px var(--display-stroke); paint-order: stroke fill;
+}
 .badge--gold { background: var(--gold); color: var(--gold-ink); box-shadow: 0 2px 0 var(--gold-lip); }
 .badge--yours { font-size: 14px; padding: 4px 9px; border: 2px solid var(--gold-lip); }
 
@@ -202,12 +206,19 @@
   .sheet {
     left: auto; top: 0; width: 420px; max-height: none; height: 100%;
     border-radius: var(--radius-sheet) 0 0 var(--radius-sheet);
-    padding: 20px 20px 24px;
+    /* Landscape phones get the drawer too: keep clear of the notch and home indicator. */
+    --sheet-pad-top: max(20px, var(--safe-top));
+    --sheet-pad-right: max(20px, var(--safe-right));
+    padding: var(--sheet-pad-top) var(--sheet-pad-right) calc(24px + env(safe-area-inset-bottom)) 20px;
     box-shadow: -8px 0 0 rgb(0 0 0 / .08);
     animation-name: sheet-in;
   }
-  .sheet-head { top: -20px; margin-inline: -20px; padding: 20px 20px 8px; margin-top: -20px; }
-  .sheet-close { right: 20px; top: 20px; }
+  .sheet-head {
+    top: calc(-1 * var(--sheet-pad-top));
+    margin: calc(-1 * var(--sheet-pad-top)) calc(-1 * var(--sheet-pad-right)) 12px -20px;
+    padding: var(--sheet-pad-top) var(--sheet-pad-right) 8px 20px;
+  }
+  .sheet-close { right: var(--sheet-pad-right); top: var(--sheet-pad-top); }
   .sheet-handle { display: none; }
   @keyframes sheet-in { from { transform: translateX(24px); opacity: 0; } }
 }
@@ -229,9 +240,12 @@
   box-shadow: var(--shadow-ambient);
   animation: toast-in .15s ease-out, toast-out .15s ease-in calc(var(--toast-ms, 2500ms) - 150ms) forwards;
 }
+/* Held by hover or focus: fully shown. Released: only the fade-out replays. */
+.toast.is-held { animation: none; }
+.toast.is-resumed:not(.is-held) { animation: toast-out .15s ease-in calc(var(--toast-ms, 2500ms) - 150ms) forwards; }
 .toast-art { width: 32px; height: 32px; object-fit: contain; flex: none; }
 .toast-undo {
-  margin: 0 -8px 0 4px; min-height: 40px; padding: 6px 16px;
+  margin: 0 -8px 0 4px; min-height: var(--tap-min); padding: 6px 16px;
   border: 0; border-radius: var(--radius-pill);
   background: #fff; color: var(--ink);
   font: 800 16px/1 var(--font-ui);
@@ -273,7 +287,8 @@
   text-align: center;
   color: var(--ink);
   background: #fff;
-  border: 3px solid var(--ghost-border);
+  /* --ink-muted: the outline must reach 3:1 on white and on --panel-row. */
+  border: 3px solid var(--ink-muted);
   border-radius: 12px;
 }
 .field--wide { width: 150px; }
@@ -281,7 +296,8 @@
 .toggle {
   appearance: none; -webkit-appearance: none;
   width: 56px; height: 32px; border-radius: var(--radius-pill);
-  background: #c9cfd6; position: relative; cursor: pointer; flex: none;
+  /* Track and knob both reach 3:1 against white and --panel-row (WCAG 1.4.11). */
+  background: var(--ink-muted); position: relative; cursor: pointer; flex: none;
   transition: background .12s;
   margin: 6px 0;
 }
@@ -292,7 +308,7 @@
   width: 24px; height: 24px; border-radius: 50%; background: #fff;
   box-shadow: 0 2px 0 rgb(0 0 0 / .2); transition: transform .12s;
 }
-.toggle:checked { background: var(--go); }
+.toggle:checked { background: var(--go-lip); }
 .toggle:checked::after { transform: translateX(24px); }
 
 /* ---------- 3.10 Chips ---------- */

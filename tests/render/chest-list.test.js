@@ -11,6 +11,10 @@ beforeEach(() => {
   document.body.textContent = "";
   container = document.createElement("div");
 });
+// Visible text minus aria-hidden subtrees: what a screen reader names a button by.
+const accessibleName = (node) => (node.nodeType === Node.TEXT_NODE ? node.textContent
+  : node.getAttribute("aria-hidden") === "true" ? ""
+    : [...node.childNodes].map(accessibleName).join(" ")).replace(/\s+/g, " ").trim();
 const opening = (open = 1, extra = {}) => ({ open, seed: 42, nextSeed: 1, items: [item()], ...extra });
 
 describe("chest-list renderer", () => {
@@ -67,6 +71,8 @@ describe("chest-list renderer", () => {
     expect(boxTone("adventure_Pirate")).toBe("pirate");
     expect(mystery.querySelector(".chest-fallback").textContent).toBe("M");
     expect(big.querySelector(".chest-name").textContent).toBe("Big Box");
-    expect(big.textContent).toBe("3 openedBig Box");
+    expect(accessibleName(big)).toBe("Big Box 3 opened");
+    renderChestList(container, { adventure_Zeus: { level: 25, opened: 3 } }, "big", vi.fn());
+    expect(accessibleName(container.children[0])).toBe("Zeus' Feast Lv 25 3 opened");
   });
 });
