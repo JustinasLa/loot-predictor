@@ -31,6 +31,15 @@ function targetSet(targets, cardId, vaultPercentage) {
   return new Set(targets);
 }
 
+// The first open at which each target turned up, for a search that failed.
+function firstHits(opens) {
+  const first = new Map();
+  for (const { open, seed, hits } of opens) {
+    for (const target of hits) if (!first.has(target)) first.set(target, { target, open, seed });
+  }
+  return [...first.values()];
+}
+
 // Both public APIs drive the same generator. Each yield represents one
 // simulated opening, so the asynchronous driver can return control to the UI
 // between bounded batches without changing search order or pruning.
@@ -74,7 +83,10 @@ function* searchLinear(startSeed, cardId, targets, {
   validateBudget(maxNodes);
 
   const remaining = targetSet(targets, cardId, vaultPercentage);
-  const path = [];
+  const chainOptions = { level, vaultPercentage };
+  // Keep only openings with hits. A failed search then holds no item data,
+  // and a found route is replayed from the start seed.
+  const hitOpens = [];
   let seed = startSeed;
   let nodesVisited = 0;
   let cost = 0;
@@ -82,20 +94,23 @@ function* searchLinear(startSeed, cardId, targets, {
   let truncated = false;
 
   if (remaining.size === 0) {
-    return { found: true, opens: 0, path, cost: 0, ...status(0, false, false, maxNodes) };
+    return { found: true, opens: 0, path: [], cost: 0, ...status(0, false, false, maxNodes) };
   }
 
   for (let attempt = 1; attempt <= limit; attempt++) {
     if (shouldStop()) { stopped = true; break; }
     if (nodesVisited >= maxNodes) { truncated = true; break; }
-    const [open] = predictChain(seed, cardId, 1, { level, vaultPercentage });
+    const [open] = predictChain(seed, cardId, 1, chainOptions);
     nodesVisited++;
-    const hits = open.items.filter((item) => remaining.has(item.baseName));
-    for (const hit of hits) remaining.delete(hit.baseName);
-    path.push({ ...open, hits: hits.map((hit) => hit.baseName) });
+    const hits = open.items.map((item) => item.baseName).filter((name) => remaining.has(name));
+    for (const hit of hits) remaining.delete(hit);
+    if (hits.length > 0) hitOpens.push({ open: attempt, seed, hits });
     cost += 1 - open.items.filter((item) => item.baseName.endsWith("KeyIcon")).length;
 
     if (remaining.size === 0) {
+      const hitsAt = new Map(hitOpens.map((hit) => [hit.open, hit.hits]));
+      const path = predictChain(startSeed, cardId, attempt, chainOptions)
+        .map((step) => ({ ...step, hits: hitsAt.get(step.open) ?? [] }));
       return { found: true, opens: attempt, path, cost, ...status(nodesVisited, false, false, maxNodes) };
     }
     seed = open.nextSeed;
@@ -104,6 +119,7 @@ function* searchLinear(startSeed, cardId, targets, {
 
   return {
     found: false, opens: nodesVisited, path: [], missing: [...remaining],
+    partial: firstHits(hitOpens),
     ...status(nodesVisited, stopped, truncated, maxNodes)
   };
 }
@@ -150,6 +166,8 @@ function* searchAdventure({
   const visited = new Map([[startSeed, new Map([["[]", [{ length: 0, cost: 0 }]]])]]);
   let shortest;
   let cheapest;
+  // The route that collected the most targets first, for a failed search.
+  let closest = { ...emptyPath, found: 0 };
   let solutions = 0;
   let minCostFound = Infinity;
   let nodesVisited = 0;
@@ -178,6 +196,7 @@ function* searchAdventure({
       const keysFound = result.items.filter((item) => item.baseName.endsWith("KeyIcon")).length;
       const newCost = cost + 1 - keysFound;
       const newPath = [...path, { level, items: result.items, hits, usedSeed: seed }];
+      if (newFound.size > closest.found) closest = { path: newPath, cost: newCost, found: newFound.size };
       if (newFound.size === wanted.size) {
         const solution = { path: newPath, cost: newCost };
         solutions++;
@@ -203,7 +222,10 @@ function* searchAdventure({
   }
 
   const metadata = { maxDepth, ...status(nodesVisited, stopped, truncated, maxNodes) };
-  if (!shortest) return { found: false, ...metadata };
+  if (!shortest) {
+    const partial = firstHits(closest.path.map((step, index) => ({ ...step, open: index + 1, seed: step.usedSeed })));
+    return { found: false, partial, closest: { path: closest.path, cost: closest.cost }, ...metadata };
+  }
   return {
     found: true, shortest, cheapest,
     same: shortest.path.length === cheapest.path.length && shortest.cost === cheapest.cost,

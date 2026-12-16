@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   findAllPaths, findAllPathsAsync, findItemLinear, findItemLinearAsync
 } from "../src/solver/find-items.js";
+import { execFileSync } from "node:child_process";
 import { simulateAdventureChestOpening } from "../src/loot/simulate.js";
 import { UnityRandom } from "../src/rng/unity-random.js";
 
@@ -70,6 +71,19 @@ describe("real adventure search regressions", () => {
     expect(findItemLinear(42, "big", [])).toMatchObject({ found: true, opens: 0, path: [], cost: 0 });
     expect(findAllPaths({ ...options, targets: ["Ring_Wooden"], maxDepth: 0 }))
       .toMatchObject({ found: false, complete: true, nodesVisited: 0 });
+  });
+});
+
+describe("adventure search reports partial progress", () => {
+  it("returns the route to targets already found when another is never found", () => {
+    const result = findAllPaths({ ...options, targets: ["Ring_Plastic", "Ring_Thunder"] });
+    expect(result).toMatchObject({
+      found: false, complete: true, partial: [{ target: "Ring_Plastic", open: 1, seed: 10 }]
+    });
+    expect(result.closest.path).toHaveLength(1);
+    expect(result.closest.path[0]).toMatchObject({ level: 6, usedSeed: 10 });
+    expect(result.closest.path[0].hits).toContain("Ring_Plastic");
+    expect(result.closest.cost).toBe(1);
   });
 });
 
@@ -151,6 +165,16 @@ describe("search input boundaries", () => {
     expect(() => findAllPaths({ ...options, targets: ["ZeusKeyIcon"] })).toThrow("adventure_Zeus cannot drop: ZeusKeyIcon");
     expect(() => findAllPaths({ ...options, targets: ["PirateKeyIcon"], vaultPercentage: 50 })).toThrow("PirateKeyIcon");
     expect(findAllPaths({ ...options, targets: ["ZeusKeyIcon"], vaultPercentage: 100 })).toMatchObject({ found: true });
+  });
+
+  it("keeps a failed 100,000-open linear search within a small heap", () => {
+    const solver = new URL("../src/solver/find-items.js", import.meta.url).href;
+    const output = execFileSync(process.execPath, ["--max-old-space-size=32", "--input-type=module", "-e", `
+      import { findItemLinear } from ${JSON.stringify(solver)};
+      const result = findItemLinear(42, "adventure_Zeus", ["Ring_Thunder", "Ring_Evil"], { level: 24, limit: 100000 });
+      console.log(JSON.stringify({ found: result.found, opens: result.opens, partial: result.partial }));
+    `], { encoding: "utf8", timeout: 10000 });
+    expect(JSON.parse(output)).toEqual({ found: false, opens: 100000, partial: [] });
   });
 
   it.each([-1, 0.5, Infinity, NaN, "2"])("rejects invalid linear limit %s", (limit) => {

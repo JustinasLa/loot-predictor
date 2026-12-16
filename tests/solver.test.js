@@ -27,13 +27,25 @@ describe("linear item search", () => {
     expect(result).toMatchObject({ found: true, opens: 1 });
   });
 
-  it("reports only missing targets after reaching the limit and supports a zero limit", () => {
-    expect(findItemLinear(42, "egg_Rare", ["Pet_GoldenRetriever", "Pet_HouseCat"], { limit: 1 }))
-      .toMatchObject({ found: false, opens: 1, path: [], missing: ["Pet_HouseCat"], complete: true });
+  it("reports missing targets and where found ones were after reaching the limit, and supports a zero limit", () => {
+    expect(findItemLinear(42, "egg_Rare", ["Pet_GoldenRetriever", "Pet_HouseCat"], { limit: 1 })).toMatchObject({
+      found: false, opens: 1, path: [], missing: ["Pet_HouseCat"], complete: true,
+      partial: [{ target: "Pet_GoldenRetriever", open: 1, seed: 42 }]
+    });
     expect(findItemLinear(42, "big", ["Hat_ChefTall"], { limit: 0 }))
-      .toMatchObject({ found: false, opens: 0, path: [], missing: ["Hat_ChefTall"], complete: true });
+      .toMatchObject({ found: false, opens: 0, path: [], missing: ["Hat_ChefTall"], partial: [], complete: true });
   });
 
+  it("numbers a found route and reports each target at its first opening", () => {
+    const result = findItemLinear(42, "big", ["Hat_Chef", "Pet_Egg_Legendary"], { limit: 100 });
+    expect(result).toMatchObject({ found: true, opens: 79 });
+    expect(result.path.map((step) => step.open)).toEqual(Array.from({ length: 79 }, (_, index) => index + 1));
+    expect(result.path[0].hits).toEqual(["Hat_Chef", "Hat_Chef"]);
+    expect(result.path.filter((step) => step.hits.length > 0)).toHaveLength(2);
+    expect(result.path[78].hits).toEqual(["Pet_Egg_Legendary"]);
+    expect(findItemLinear(42, "big", ["Hat_Chef", "Pet_Egg_Legendary"], { limit: 78 }).partial)
+      .toEqual([{ target: "Hat_Chef", open: 1, seed: 42 }]);
+  });
 
   it("forwards adventure options and reports vault keys as hits", () => {
     const result = findItemLinear(42, "adventure_Zeus", ["ZeusKeyIcon"], { level: 1, vaultPercentage: 100, limit: 1 });
@@ -52,7 +64,8 @@ describe("adventure item search", () => {
 
   it("searches every permitted level, bounds depth and honours stop", () => {
     const result = findAllPaths({ ...options, maxLevel: 4, targets: ["Ring_Thunder"], maxDepth: 1 });
-    expect(result).toMatchObject({ found: false, maxDepth: 1, nodesVisited: 4, complete: true });
+    expect(result).toMatchObject({ found: false, maxDepth: 1, nodesVisited: 4, complete: true, partial: [] });
+    expect(result.closest).toEqual({ path: [], cost: 0 });
     expect(findAllPaths({ ...options, targets: ["Ring_Thunder"], shouldStop: () => true }))
       .toMatchObject({ found: false, maxDepth: 10, nodesVisited: 0, stopped: true, complete: false });
   });

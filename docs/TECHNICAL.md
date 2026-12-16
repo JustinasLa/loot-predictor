@@ -33,12 +33,14 @@ returns the best route found so far.
 
 Interactive Find searches remain cancellable and stop after 100,000 simulated
 openings. A stopped or limited run explicitly marks its results as incomplete;
-its routes are the best found so far. Library callers can set `maxNodes` on the
-async search APIs, while the synchronous APIs retain an unlimited node budget
-unless one is supplied. Targets must be an array of item IDs the chest can drop
-(an adventure chest's vault key counts when the vault percentage is above 0);
-anything else throws before any simulation. Targets match item IDs across all
-listed rarities.
+its routes are the best found so far. A run that does not find every target
+returns `partial`: each target it did find, with the opening number and seed
+where it first appeared. An adventure search also returns the `closest` route
+to those targets. Library callers can set `maxNodes` on the async search APIs,
+while the synchronous APIs retain an unlimited node budget unless one is
+supplied. Targets must be an array of item IDs the chest can drop (an adventure
+chest's vault key counts when the vault percentage is above 0); anything else
+throws before any simulation. Targets match item IDs across all listed rarities.
 
 ## Run
 
