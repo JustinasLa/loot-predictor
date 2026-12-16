@@ -29,7 +29,7 @@ function readSave(file) {
   });
 }
 
-export const SAVE_FAILED = "Can't save on this device. Your progress will be lost when you close this page.";
+const SAVE_FAILED = "Can't save on this device. Your progress will be lost when you close this page.";
 
 // The last valid preview settings, kept while a field holds an invalid edit.
 const kept = { count: "5", vault: "0" };
