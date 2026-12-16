@@ -10,7 +10,7 @@ const FOCUSABLE = [
 const stack = [];
 // The page behind an open sheet is made inert, so touch and screen-reader
 // swiping stay inside the dialog. Each node remembers whether it was inert.
-const BACKGROUND = [".hud", "#main-content"];
+const BACKGROUND = [".skip-link", ".hud", "#main-content"];
 
 function setBackgroundInert(doc, on) {
   for (const selector of BACKGROUND) {
@@ -26,9 +26,10 @@ function setBackgroundInert(doc, on) {
   }
 }
 
+// Controls inside a closed <details> (other than its summary) cannot take focus.
 function focusables(layer) {
   return [...layer.querySelectorAll(FOCUSABLE)]
-    .filter((node) => !node.closest(".is-hidden") && node.type !== "hidden");
+    .filter((node) => !node.closest(".is-hidden, details:not([open]) > :not(summary)") && node.type !== "hidden");
 }
 
 export function isSheetOpen(id, doc = document) {
