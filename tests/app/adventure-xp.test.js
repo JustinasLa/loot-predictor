@@ -30,6 +30,15 @@ describe("adventure preview and XP UI", () => {
     if (opens >= 12) expect($("#xp-estimate").dataset.heavy).toBe("yes");
   });
 
+  it("shows readable copy instead of exponent notation for a huge XP search", async () => {
+    await init(restored({ ui: { cardId: "adventure_Zeus" } }));
+    input("#xp-maxlevel", 100, "input");
+    input("#xp-openings", 500, "input");
+    expect($("#xp-estimate").textContent).toBe("Far too long, lower Keys or top level");
+    expect($("#xp-estimate").textContent).not.toMatch(/e\+|Infinity/);
+    expect($("#xp-estimate").dataset.heavy).toBe("yes");
+  });
+
   it("searches a real XP route, opens its steps and clears it on a chest switch", async () => {
     await init(restored({ ui: { cardId: "adventure_Zeus" } }));
     input("#xp-openings", 2, "input");
