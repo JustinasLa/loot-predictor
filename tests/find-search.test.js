@@ -113,6 +113,22 @@ describe("bounded and responsive item searches", () => {
       .toMatchObject({ found: false, complete: true, truncated: false });
   });
 
+  it("returns partial hits and best partial route for failed searches", () => {
+    const linear = findItemLinear(42, "adventure_Zeus", ["Ring_Plaster", "Ring_Thunder"], { level: 1, limit: 50 });
+    expect(linear).toMatchObject({ found: false, opens: 50, missing: ["Ring_Thunder"] });
+    expect(linear.partial).toHaveLength(1);
+    expect(linear.partial[0]).toMatchObject({ target: "Ring_Plaster" });
+    expect(linear.partial[0].open).toBeGreaterThanOrEqual(1);
+    expect(linear.partial[0].open).toBeLessThanOrEqual(50);
+    expect(linear.partial[0].seed).toEqual(expect.any(Number));
+    const adventure = findAllPaths({ ...options, maxLevel: 4, targets: ["Ring_Plaster", "Ring_Thunder"], maxDepth: 1 });
+    expect(adventure).toMatchObject({
+      found: false, partial: { cost: 1, found: ["Ring_Plaster"] }
+    });
+    expect(adventure.partial.path).toHaveLength(1);
+    expect(adventure.partial.path[0].hits).toEqual(["Ring_Plaster"]);
+  });
+
   it("reports progress across batches and forwards progress errors", async () => {
     const progress = vi.fn();
     const result = await findAllPathsAsync({ ...options, maxLevel: 6, targets: ["Missing"], yieldEvery: 2, onProgress: progress });
