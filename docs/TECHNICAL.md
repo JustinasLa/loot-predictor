@@ -33,6 +33,8 @@ openings. A stopped or limited run explicitly marks its results as incomplete;
 its routes are the best found so far. Library callers can set `maxNodes` on the
 async search APIs, while the synchronous APIs retain an unlimited node budget
 unless one is supplied. Targets match item IDs across all listed rarities.
+Linear Find keeps only hit steps while walking the chain and rebuilds the full
+route on success, so a failed long search does not retain every opening in memory.
 
 ## Run
 
