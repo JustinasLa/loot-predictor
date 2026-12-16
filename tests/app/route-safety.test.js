@@ -121,7 +121,7 @@ describe("search lifecycle and route safety", () => {
     $("#preview-level").value = "101";
     action.click();
     expect(stored().live.adventure_Zeus.opened).toBe(0);
-    expect($("#out").textContent).toContain("level must be an integer");
+    expect($("#out").textContent).toContain("Level must be an integer from 1 to 100");
   });
 
   it.each([1, 0])("guards a pending XP route when a max-level edit has not emitted an event (%s)", async (level) => {
@@ -287,7 +287,7 @@ describe("search lifecycle and route safety", () => {
 
   it("bounds a stopped search's baseline by its partial path instead of the requested budget", async () => {
     await init(restored({ ui: { cardId: "adventure_Zeus" } }));
-    input("#xp-openings", 1000000000000, "input");
+    input("#xp-openings", 1000, "input");
     input("#xp-maxlevel", 4, "input");
     const simulation = await import("../../src/loot/simulate.js");
     const actual = simulation.simulateAdventureChestOpening;

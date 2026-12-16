@@ -11,6 +11,7 @@ import { $, $$, numberField, positiveInteger, vaultValue, reveal } from "./dom.j
 import { contextMatches, invalidateChest, replayRoute, commitOpenings, syncSearchControls, SETTINGS_CHANGED } from "./routes.js";
 import { refresh } from "./predict.js";
 import { persist } from "./session.js";
+import { offerUndo, snapshot } from "./marking.js";
 
 // Set by initFind, which always runs before any filter reset.
 let syncChips;
@@ -159,11 +160,19 @@ function openRoute(view, steps) {
     }
     const openings = replayRoute(view, steps);
     const selected = targetsFor(view.cardId);
+    const before = snapshot(view.state);
+    const picked = [...selected];
     invalidateChest(view.cardId);
     commitOpenings(view.state, openings);
     for (const open of openings) for (const item of open.items) selected.delete(item.baseName);
     refresh();
     syncFindPanel();
+    // Undo also picks the found items again and clears "All found!".
+    offerUndo(view.cardId, view.state, before, openings.length, () => {
+      for (const name of picked) selected.add(name);
+      invalidateFind();
+      syncFindPanel();
+    });
     if (selected.size > 0) {
       runFind();
     } else {

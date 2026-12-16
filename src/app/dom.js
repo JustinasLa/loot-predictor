@@ -4,7 +4,10 @@ import { validateInteger, validateVaultPercentage } from "../validation.js";
 export const $ = (selector) => document.querySelector(selector);
 export const $$ = (selector) => [...document.querySelectorAll(selector)];
 
-/** Reads a numeric input through its real <label>, validating the value. */
+/**
+ * Reads a numeric input through its real <label>, validating the value.
+ * `validate(value, label, field)` names the field by that label in errors.
+ */
 export function numberField(selector, validate, fallback) {
   const field = $(selector);
   const label = field.labels[0].textContent.trim();
@@ -12,10 +15,12 @@ export function numberField(selector, validate, fallback) {
   const value = field.value.trim();
   if (value === "" && fallback !== undefined) return fallback;
   if (value === "") throw new Error("Enter a value for " + label + ".");
-  return validate(Number(value));
+  return validate(Number(value), label, field);
 }
 
-export const positiveInteger = (value) => validateInteger(value, "openings", 1);
+/** A whole number from 1 up to the field's own max, if it has one. */
+export const positiveInteger = (value, label, field) =>
+  validateInteger(value, label, 1, field.max ? Number(field.max) : undefined);
 export const vaultValue = () => numberField("#vault", validateVaultPercentage, 0);
 
 /**

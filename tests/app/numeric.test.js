@@ -40,7 +40,7 @@ describe("numeric controls", () => {
     expect(stored().ui.count).toBe("5");
     input("#seed", 456);
     expect(stored().live.big.seed).toBe(456);
-    expect($("#out").textContent).toContain("preview count must be an integer");
+    expect($("#out").textContent).toContain("Boxes to show must be an integer from 1 to 200");
   });
 
   it("rejects a browser's malformed number instead of treating it as an unlimited cap", async () => {
@@ -76,13 +76,13 @@ describe("numeric controls", () => {
     input("#preview-level", value, "input");
     dispatch('.open-btn[data-open="5"]');
     expect(stored().live.adventure_Zeus).toMatchObject({ seed: 42, opened: 0, history: [] });
-    expect($("#out").textContent).toContain("level must be an integer");
+    expect($("#out").textContent).toContain("Level must be an integer from 1 to 100");
   });
 
   it.each([0, -1, 1.5, 201])("rejects preview count %s", async (value) => {
     await init(restored());
     input("#count", value);
-    expect($("#out").textContent).toContain("preview count must be an integer");
+    expect($("#out").textContent).toContain("Boxes to show must be an integer from 1 to 200");
     expect(stored().live.big.seed).toBe(42);
   });
 
@@ -95,7 +95,38 @@ describe("numeric controls", () => {
     expect($("#xp-search").disabled).toBe(false);
   });
 
-  it.each([["#find-maxlevel", 0], ["#find-maxlevel", 101], ["#find-maxlevel", 1.5], ["#find-maxdepth", 0], ["#find-maxdepth", -1], ["#find-maxdepth", 1.5]])("rejects invalid Find input %s=%s before invoking the solver", async (selector, value) => {
+  it.each([
+    ["#count", 0, "#out", "Boxes to show must be an integer from 1 to 200"],
+    ["#vault", 150, "#settings-error", "Key drop % must be a number from 0 to 100"],
+    ["#seed", 1.5, "#settings-error", "Seed must be an integer from -2147483648 to 2147483647"],
+    ["#xp-openings", 0, "#xp-estimate", "Keys I have must be an integer from 1 to 1000"],
+    ["#xp-maxlevel", 0, "#xp-estimate", "My top level must be an integer from 1 to 100"],
+    ["#xp-maxopens", 0, "#xp-estimate", "XP: max opens must be an integer of at least 1"],
+  ])("names %s by its visible label when %s is rejected", async (selector, value, out, text) => {
+    await init(restored({ ui: { cardId: "adventure_Zeus" } }));
+    input(selector, value);
+    expect($(out).textContent).toContain(text);
+    expect($(out).textContent).not.toContain(String(Number.MAX_SAFE_INTEGER));
+  });
+
+  it("names Find and Mark fields by their labels, and rejects a Find max opens over its max", async () => {
+    await init(restored({ ui: { cardId: "adventure_Zeus" } }));
+    target("Ring_Bronze");
+    input("#find-maxdepth", 500);
+    dispatch("#find-run");
+    expect(findModule.findAllPathsAsync).not.toHaveBeenCalled();
+    expect($("#find-out").textContent).toContain("Find: max opens must be an integer from 1 to 40");
+    input("#find-maxdepth", 10);
+    input("#find-maxlevel", 0);
+    dispatch("#find-run");
+    expect($("#find-out").textContent).toContain("Find: highest level must be an integer from 1 to 100");
+    input("#open-custom", 0);
+    dispatch("#open-custom-go");
+    expect($("#out").textContent).toContain("How many? must be an integer from 1 to 10000");
+    expect(stored().live.adventure_Zeus.opened).toBe(0);
+  });
+
+  it.each([["#find-maxlevel", 0], ["#find-maxlevel", 101], ["#find-maxlevel", 1.5], ["#find-maxdepth", 0], ["#find-maxdepth", -1], ["#find-maxdepth", 1.5], ["#find-maxdepth", 41]])("rejects invalid Find input %s=%s before invoking the solver", async (selector, value) => {
     await init(restored({ ui: { cardId: "adventure_Zeus" } }));
     target("Ring_Bronze");
     input(selector, value);

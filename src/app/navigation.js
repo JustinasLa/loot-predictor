@@ -5,6 +5,7 @@ import { state, currentId, isAdventure } from "./state.js";
 import { $, $$ } from "./dom.js";
 import { refresh } from "./predict.js";
 import { persist } from "./session.js";
+import { dismissUndo } from "./marking.js";
 import { invalidateXp } from "./xp-planner.js";
 import { invalidateFind, resetItemFilters, syncFindPanel } from "./find.js";
 
@@ -97,6 +98,7 @@ function goToBoxes() {
 
 export function selectChest(id) {
   if (state.cardId !== id) {
+    dismissUndo();
     invalidateXp();
     invalidateFind();
     resetItemFilters();

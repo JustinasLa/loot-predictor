@@ -30,6 +30,14 @@ describe("adventure preview and XP UI", () => {
     if (opens >= 12) expect($("#xp-estimate").dataset.heavy).toBe("yes");
   });
 
+  it.each([[15, 100], [500, 100], [1000, 100]])("says a search of %i openings at level %i is far too long, without exponents", async (opens, level) => {
+    await init(restored({ ui: { cardId: "adventure_Zeus" } }));
+    input("#xp-maxlevel", level, "input");
+    input("#xp-openings", opens, "input");
+    expect($("#xp-estimate").textContent).toBe("Far too long. Try fewer keys or a lower top level.");
+    expect($("#xp-estimate").dataset.heavy).toBe("yes");
+  });
+
   it("searches a real XP route, opens its steps and clears it on a chest switch", async () => {
     await init(restored({ ui: { cardId: "adventure_Zeus" } }));
     input("#xp-openings", 2, "input");

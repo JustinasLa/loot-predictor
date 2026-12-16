@@ -11,6 +11,7 @@ import { $, numberField, positiveInteger, vaultValue, reveal } from "./dom.js";
 import { contextMatches, invalidateChest, replayRoute, commitOpenings, syncSearchControls, SETTINGS_CHANGED } from "./routes.js";
 import { predictAction, refresh } from "./predict.js";
 import { invalidateFind } from "./find.js";
+import { offerUndo, snapshot } from "./marking.js";
 
 export function xpOptions() {
   const boxState = currentState();
@@ -111,7 +112,8 @@ function syncXpEstimate() {
     seconds < 3 ? ""
       : seconds < 60 ? `Takes about ${Math.round(seconds)} seconds`
       : seconds < 3600 ? `Takes about ${Math.round(seconds / 60)} minutes`
-      : `Takes about ${(seconds / 3600).toFixed(1)} hours`;
+      : seconds < 86400 ? `Takes about ${(seconds / 3600).toFixed(1)} hours`
+      : "Far too long. Try fewer keys or a lower top level.";
   label.textContent = cost;
   label.dataset.heavy = seconds > 20 ? "yes" : "no";
 }
@@ -154,12 +156,14 @@ function openXpRoute(view, steps) {
       throw new Error(SETTINGS_CHANGED);
     }
     const openings = replayRoute(view, steps);
+    const before = snapshot(view.state);
     invalidateChest(view.cardId, true);
     commitOpenings(view.state, openings);
     view.done += steps.length;
     view.seed = view.state.seed;
     refresh();
     drawXpPath();
+    offerUndo(view.cardId, view.state, before, openings.length);
   } catch (err) {
     invalidateXp();
     renderError($("#xp-out"), err.message);

@@ -5,7 +5,7 @@
 import { CHEST_ID_MAP, EGG_RARITY_MAP } from "./loot/tables.js";
 import { getAvailableItemsForChest } from "./loot/items.js";
 
-const KEY = "loot-predictor:v1";
+export const KEY = "loot-predictor:v1";
 
 // History is only for display, so cap it rather than risk the quota.
 export const MAX_HISTORY = 100;
@@ -102,6 +102,7 @@ export function load() {
   }
 }
 
+/** Returns false when the browser would not store it. */
 export function save(state) {
   try {
     const live = Object.fromEntries(
@@ -110,8 +111,10 @@ export function save(state) {
       ])
     );
     localStorage.setItem(KEY, JSON.stringify({ ...state, live }));
+    return true;
   } catch {
     // Out of quota or storage disabled — predictions still work in memory.
+    return false;
   }
 }
 
