@@ -11,6 +11,7 @@ import { $, numberField, positiveInteger, vaultValue, reveal } from "./dom.js";
 import { contextMatches, invalidateChest, replayRoute, commitOpenings, syncSearchControls, SETTINGS_CHANGED } from "./routes.js";
 import { predictAction, refresh } from "./predict.js";
 import { invalidateFind } from "./find.js";
+import { offerUndo, snapshot } from "./marking.js";
 
 export function xpOptions() {
   const boxState = currentState();
@@ -155,12 +156,14 @@ function openXpRoute(view, steps) {
       throw new Error(SETTINGS_CHANGED);
     }
     const openings = replayRoute(view, steps);
+    const before = snapshot(view.state);
     invalidateChest(view.cardId, true);
     commitOpenings(view.state, openings);
     view.done += steps.length;
     view.seed = view.state.seed;
     refresh();
     drawXpPath();
+    offerUndo(view.cardId, view.state, before, openings.length);
   } catch (err) {
     invalidateXp();
     renderError($("#xp-out"), err.message);

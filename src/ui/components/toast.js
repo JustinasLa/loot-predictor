@@ -6,7 +6,8 @@ export const ACTION_TOAST_MS = 5000;
 let timer = null;
 
 /**
- * Shows `text` as a toast, replacing any current one. Returns the toast element.
+ * Shows `text` as a toast, replacing any current one. Returns the toast element,
+ * whose `dismiss()` takes it down early unless a newer toast replaced it.
  * `options.art` is an image URL; `options.action` is `{ label, onClick }`.
  */
 export function showToast(text, doc = document, options = {}) {
@@ -46,6 +47,11 @@ export function showToast(text, doc = document, options = {}) {
     });
     toast.append(button);
   }
+  toast.dismiss = () => {
+    if (!toast.isConnected) return;
+    clearTimeout(timer);
+    hide();
+  };
   region.replaceChildren(toast);
   timer = setTimeout(hide, ms);
   return toast;

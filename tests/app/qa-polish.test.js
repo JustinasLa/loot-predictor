@@ -153,6 +153,7 @@ describe("QA polish", () => {
     await upload();
     undo.click();
     expect(stored().live.big.opened).toBe(0);
+    expect($("#toast-region").textContent).toBe("Can't undo: this box changed since.");
   });
 
   it("gives the Next tab, and Find results, a heading under the box name", async () => {

@@ -11,6 +11,28 @@ import { $, $$, numberField, positiveInteger } from "./dom.js";
 import { invalidateChest } from "./routes.js";
 import { chainOpts, predictAction, refresh } from "./predict.js";
 
+let undoToast = null;
+
+/** What an Undo puts back on a box. */
+export const snapshot = (boxState) => ({ seed: boxState.seed, opened: boxState.opened, history: boxState.history.slice() });
+
+/**
+ * Confirms `times` new openings with an Undo back to `before`. `restore`
+ * puts back anything else the openings changed, before the redraw.
+ */
+export function offerUndo(cardId, boxState, before, times, restore) {
+  const after = boxState.seed;
+  undoToast = showToast(`Marked ${times} opened`, document, {
+    art: getChestPresentation(cardId).image,
+    action: { label: "Undo", onClick: () => undoOpen(cardId, boxState, before, after, restore) },
+  });
+}
+
+/** Takes a showing Undo down, so it can't change a box that's out of sight. */
+export function dismissUndo() {
+  undoToast?.dismiss();
+}
+
 // Advance the live seed by `times` opens, recording what each one produced.
 // Adventure boxes open at whatever level the level field shows.
 export function openChest(times) {
@@ -18,7 +40,7 @@ export function openChest(times) {
   const cardId = currentId();
   const boxState = currentState();
   const opts = chainOpts(boxState);
-  const before = { seed: boxState.seed, opened: boxState.opened, history: boxState.history.slice() };
+  const before = snapshot(boxState);
   invalidateChest(cardId);
 
   for (let i = 0; i < times; i++) {
@@ -29,21 +51,21 @@ export function openChest(times) {
   boxState.history.length = Math.min(boxState.history.length, storage.MAX_HISTORY);
 
   refresh();
-  const after = boxState.seed;
-  showToast(`Marked ${times} opened`, document, {
-    art: getChestPresentation(cardId).image,
-    action: { label: "Undo", onClick: () => undoOpen(cardId, boxState, before, after) },
-  });
+  offerUndo(cardId, boxState, before, times);
 }
 
 /**
  * Puts a box back to how it was before the last mark, unless something else
  * (another mark, a seed edit, a reset) has moved it on since.
  */
-export function undoOpen(cardId, boxState, before, after) {
-  if (state.live[cardId] !== boxState || boxState.seed !== after) return false;
+export function undoOpen(cardId, boxState, before, after, restore = () => {}) {
+  if (state.live[cardId] !== boxState || boxState.seed !== after) {
+    showToast("Can't undo: this box changed since.");
+    return false;
+  }
   invalidateChest(cardId);
   Object.assign(boxState, before);
+  restore();
   refresh();
   showToast("Undone.");
   return true;

@@ -10,7 +10,7 @@ vi.mock("../../src/solver/find-items.js", async (importOriginal) => {
   return { ...actual, findAllPathsAsync: vi.fn(actual.findAllPathsAsync), findItemLinearAsync: vi.fn(actual.findItemLinearAsync) };
 });
 
-import { $, $$, stored, dispatch, input, markOpened, init, upload, restored, setupApp } from "../helpers/app-harness.js";
+import { $, $$, stored, dispatch, input, chest, markOpened, init, upload, restored, setupApp, xpRoute, eggRoute } from "../helpers/app-harness.js";
 import { predictChain } from "../../src/loot/simulate.js";
 
 setupApp();
@@ -110,6 +110,70 @@ describe("marking openings", () => {
     const after = stored().live.big;
     undo.click();
     expect(stored().live.big).toEqual(after);
+    expect($("#toast-region").textContent).toBe("Can't undo: this box changed since.");
+  });
+
+  it.each([
+    ["a seed edit", () => input("#seed", 123)],
+    ["a box reset", () => { dispatch("#user-menu-trigger"); dispatch("#reset-ask"); dispatch("#reset"); }],
+  ])("says why Undo can't apply after %s", async (_, change) => {
+    await init(restored());
+    markOpened(1);
+    const undo = $("#toast-region .toast-undo");
+    change();
+    const after = stored().live.big;
+    undo.click();
+    expect(stored().live.big).toEqual(after);
+    expect($("#toast-region").textContent).toBe("Can't undo: this box changed since.");
+  });
+
+  it("takes the Undo down when another box is picked, so it can't change a box out of sight", async () => {
+    await init(restored());
+    markOpened(1);
+    expect($("#toast-region .toast-undo")).not.toBeNull();
+    chest("small");
+    expect($("#toast-region").textContent).toBe("");
+    expect(stored().live.big.opened).toBe(1);
+    // Picking the same box again, or after the Undo is gone, leaves newer toasts alone.
+    markOpened(1);
+    chest("small");
+    expect($("#toast-region .toast-undo")).not.toBeNull();
+    $("#toast-region .toast-undo").click();
+    chest("big");
+    expect($("#toast-region").textContent).toBe("Undone.");
+    expect(stored().live.small.opened).toBe(0);
+  });
+
+  it("undoes a Find route step, restoring seed, count and history and clearing the route", async () => {
+    await init(restored({ ui: { cardId: "egg_Rare" } }));
+    const before = stored().live.egg_Rare;
+    await eggRoute();
+    const steps = $$("#find-out button");
+    steps.at(-1).click();
+    expect(stored().live.egg_Rare.opened).toBe(steps.length);
+    expect($("#toast-region").textContent).toBe(`Marked ${steps.length} openedUndo`);
+    expect($("#find-out").textContent).toBe("All found!");
+    $("#toast-region .toast-undo").click();
+    expect(stored().live.egg_Rare).toEqual(before);
+    expect(stored().targets.egg_Rare).toEqual(["Pet_GoldenRetriever"]);
+    expect($('#find-items [data-base-name="Pet_GoldenRetriever"]').getAttribute("aria-pressed")).toBe("true");
+    expect($("#history-count").textContent).toBe("");
+    expect($("#find-out").textContent).toBe("");
+    expect($("#toast-region").textContent).toBe("Undone.");
+  });
+
+  it("undoes an XP route step, restoring seed, count and history and clearing the plan", async () => {
+    await init(restored({ ui: { cardId: "adventure_Zeus" } }));
+    const before = stored().live.adventure_Zeus;
+    await xpRoute();
+    $("#xp-out button").click();
+    expect(stored().live.adventure_Zeus.opened).toBe(1);
+    expect($("#toast-region").textContent).toBe("Marked 1 openedUndo");
+    $("#toast-region .toast-undo").click();
+    expect(stored().live.adventure_Zeus).toEqual(before);
+    expect($("#history-count").textContent).toBe("");
+    expect($("#xp-out").textContent).toBe("");
+    expect($("#toast-region").textContent).toBe("Undone.");
   });
 
   it("opens through an upcoming card, accepts integer seeds and validates custom counts", async () => {
