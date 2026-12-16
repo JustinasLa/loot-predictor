@@ -149,18 +149,28 @@ Chest ids: `small`, `big`, `clan`, `pet`, `adventure_Zeus`, `adventure_Pirate`,
 
 - `src/rng/unity-random.js`: PRNG reimplementation
 - `src/loot/tables.js`: loot table data, mapped empirically
+- `src/loot/items.js`: card-id splitting and the item pools each chest can drop
 - `src/loot/simulate.js`: draw order and chest/egg/adventure simulation
 - `src/loot/xp.js`: per-item XP values
 - `src/save/parse.js`: savegame parsing
 - `src/solver/xp-path.js`: max-XP replay search
 - `src/solver/find-items.js`: cheapest-path item hunt
+- `src/solver/yield-to-host.js`: MessageChannel scheduler that keeps long searches responsive
 - `src/storage.js`, `src/validation.js`: session persistence and input checks
-- `src/app.js`, `src/app/*.js`: UI wiring, one module per area
+- `src/app.js`: entry point; mounts the shell and calls each area's `init*()`
+- `src/app/*.js`: UI wiring, one module per area (`chrome`, `navigation`,
+  `session`, `predict`, `marking`, `save-menu`, `find`, `xp-planner`,
+  `settings`, `help`), plus shared `state`, `dom` and `routes` (route safety)
+- `src/register-sw.js`: registers the offline service worker
+  (`public/sw.js`) in production builds
 - `src/ui/shell.js`, `src/ui/views/*.html`: page markup, one file per area
-- `src/ui/render/*.js`: DOM rendering, re-exported from `src/ui/render.js`
+- `src/ui/render.js`, `src/ui/render/*.js`: DOM rendering, re-exported from
+  the `render.js` barrel
 - `src/ui/components/*.js`: toast, sheet, stepper and chips
-- `src/ui/styles/*.css`: styles, one file per area
+- `src/ui/styles.css`, `src/ui/styles/*.css`: styles, one file per area,
+  imported by `styles.css`
 - `src/ui/presentation.js`: item IDs to display names and game art
+- `src/ui/demo.js`: the synthetic demo save
 - `tools/predict.mjs`: CLI
 
 ## Notes
@@ -168,4 +178,4 @@ Chest ids: `small`, `big`, `clan`, `pet`, `adventure_Zeus`, `adventure_Pirate`,
 The demo and screenshots use a synthetic savegame; their seeds and drops are
 examples, not anyone's real save.
 
-See also the [design spec](DESIGN.md) and [asset sources and attribution](ASSETS.md).
+See also the [design spec](DESIGN.md), [contributing rules](../CONTRIBUTING.md) and [asset sources and attribution](ASSETS.md).
