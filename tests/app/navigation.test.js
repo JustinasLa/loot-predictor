@@ -158,4 +158,13 @@ describe("phone screens", () => {
     window.dispatchEvent(new PopStateEvent("popstate"));
     expect($("#workspace").dataset.screen).toBe("box");
   });
+
+  it("restores the Boxes screen on reload without adding a history entry", async () => {
+    history.replaceState(null, "", "#boxes");
+    const length = history.length;
+    await init(restored());
+    expect($("#workspace").dataset.screen).toBe("boxes");
+    expect(location.hash).toBe("#boxes");
+    expect(history.length).toBe(length);
+  });
 });
