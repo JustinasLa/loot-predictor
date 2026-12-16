@@ -16,6 +16,9 @@ export const IMPORT_ERRORS = {
   unreadable: "Couldn't open that file.",
 };
 
+const SAVE_WARNING = "Can't save on this device. Your progress will be lost when you close this page.";
+let saveWarningShown = false;
+
 function readSave(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -33,7 +36,7 @@ export function persist() {
   let vault = "0";
   try { count = String(previewCount()); } catch { /* keep a valid preference while an input is being edited */ }
   try { vault = String(vaultValue()); } catch { /* keep a valid preference while an input is being edited */ }
-  storage.save({
+  const saved = storage.save({
     saved: state.saved,
     live: state.live,
     // Find targets survive a refresh too: the point is picking the route
@@ -43,6 +46,17 @@ export function persist() {
     ),
     ui: { cardId: currentId(), count, vault, filename: state.filename, tab: state.activeTab }
   });
+  if (!saved && !saveWarningShown) {
+    saveWarningShown = true;
+    const status = $("#workspace-status");
+    if (status) {
+      const line = document.createElement("p");
+      line.className = "status-line";
+      line.textContent = SAVE_WARNING;
+      status.replaceChildren(line);
+    }
+  }
+  return saved;
 }
 
 export function isDemo() {
