@@ -85,6 +85,12 @@ describe("adventure search reports partial progress", () => {
     expect(result.closest.path[0].hits).toContain("Ring_Plastic");
     expect(result.closest.cost).toBe(1);
   });
+
+  it("initialises the generator once per expanded seed, not once per level", () => {
+    const init = vi.spyOn(UnityRandom.prototype, "initState");
+    expect(findAllPaths({ ...options, targets: ["Ring_Thunder"] })).toMatchObject({ found: false, nodesVisited: 100 });
+    expect(init).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe("bounded and responsive item searches", () => {

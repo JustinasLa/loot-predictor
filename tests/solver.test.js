@@ -1,17 +1,26 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { findItemLinear, findAllPaths } from "../src/solver/find-items.js";
 import { findOptimalXpPath } from "../src/solver/xp-path.js";
-import { simulateAdventureChestOpening, predictChain } from "../src/loot/simulate.js";
+import { adventureOpener, simulateAdventureChestOpening, predictChain } from "../src/loot/simulate.js";
 import { totalXp } from "../src/loot/xp.js";
 import { item } from "./fixtures.js";
 
 vi.mock("../src/loot/simulate.js", async (importOriginal) => {
   const actual = await importOriginal();
-  return { ...actual, simulateAdventureChestOpening: vi.fn(actual.simulateAdventureChestOpening) };
+  return {
+    ...actual,
+    adventureOpener: vi.fn(actual.adventureOpener),
+    simulateAdventureChestOpening: vi.fn(actual.simulateAdventureChestOpening)
+  };
 });
-const realSimulate = (await vi.importActual("../src/loot/simulate.js")).simulateAdventureChestOpening;
-beforeEach(() => { simulateAdventureChestOpening.mockReset().mockImplementation(realSimulate); });
-const fakeOpen = (open) => simulateAdventureChestOpening.mockImplementation(open);
+const actual = await vi.importActual("../src/loot/simulate.js");
+const realSimulate = actual.simulateAdventureChestOpening;
+beforeEach(() => {
+  simulateAdventureChestOpening.mockReset().mockImplementation(realSimulate);
+  adventureOpener.mockReset().mockImplementation(actual.adventureOpener);
+});
+// Adventure Find opens each seed through adventureOpener; fake its draws.
+const fakeOpen = (open) => adventureOpener.mockImplementation((seed) => (level) => open(seed, level));
 const options = { startSeed: 42, cardId: "adventure_Zeus", eventType: "Zeus", maxLevel: 5 };
 
 describe("linear item search", () => {
@@ -71,9 +80,15 @@ describe("adventure item search", () => {
   });
 
   it("includes intermediate levels as well as the maximum", () => {
+    const levels = [];
+    adventureOpener.mockImplementation((...args) => {
+      const open = actual.adventureOpener(...args);
+      return (level) => { levels.push(level); return open(level); };
+    });
     expect(findAllPaths({ ...options, maxLevel: 6, targets: ["Ring_Thunder"], maxDepth: 1 }))
       .toMatchObject({ found: false, maxDepth: 1, nodesVisited: 6 });
-    expect(simulateAdventureChestOpening.mock.calls.map(([, level]) => level)).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(levels).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(adventureOpener).toHaveBeenCalledTimes(1);
   });
 
   it("keeps collected sets distinct when two routes reach the same seed", () => {

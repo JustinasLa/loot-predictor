@@ -1,4 +1,4 @@
-import { simulateAdventureChestOpening, predictChain } from "../loot/simulate.js";
+import { adventureOpener, predictChain } from "../loot/simulate.js";
 import { getAvailableItemsForChest, splitCardId } from "../loot/items.js";
 import {
   validateCardId, validateInteger, validateLevel, validateSeed, validateVaultPercentage
@@ -178,11 +178,12 @@ function* searchAdventure({
     const { seed, path, cost, foundItems } = queue[head];
     queue[head++] = null; // Release expanded paths without shifting the queue.
     if (cost >= minCostFound || path.length >= maxDepth) continue;
+    const openAt = adventureOpener(seed, eventType, vaultPercentage);
 
     for (let level = 1; level <= maxLevel; level++) {
       if (shouldStop()) { stopped = true; break search; }
       if (nodesVisited >= maxNodes) { truncated = true; break search; }
-      const result = simulateAdventureChestOpening(seed, level, eventType, vaultPercentage, cardId);
+      const result = openAt(level);
       nodesVisited++;
       const newFound = new Set(foundItems);
       const hits = [];
