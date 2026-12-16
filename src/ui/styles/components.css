@@ -256,7 +256,7 @@
   font: 800 22px/1 var(--font-ui);
   color: var(--ink);
   background: var(--panel-row);
-  border: 3px solid var(--divider);
+  border: 3px solid var(--ink-muted);
   border-radius: 12px;
   -moz-appearance: textfield;
   appearance: textfield;
@@ -273,7 +273,7 @@
   text-align: center;
   color: var(--ink);
   background: #fff;
-  border: 3px solid var(--ghost-border);
+  border: 3px solid var(--ink-muted);
   border-radius: 12px;
 }
 .field--wide { width: 150px; }
@@ -281,18 +281,18 @@
 .toggle {
   appearance: none; -webkit-appearance: none;
   width: 56px; height: 32px; border-radius: var(--radius-pill);
-  background: #c9cfd6; position: relative; cursor: pointer; flex: none;
+  background: #7b8794; border: 2px solid var(--ink-muted); position: relative; cursor: pointer; flex: none;
   transition: background .12s;
   margin: 6px 0;
 }
 /* A bigger invisible hit area than the 32px-tall switch itself. */
 .toggle::before { content: ""; position: absolute; inset: -8px -6px; }
 .toggle::after {
-  content: ""; position: absolute; left: 4px; top: 4px;
+  content: ""; position: absolute; left: 3px; top: 3px;
   width: 24px; height: 24px; border-radius: 50%; background: #fff;
   box-shadow: 0 2px 0 rgb(0 0 0 / .2); transition: transform .12s;
 }
-.toggle:checked { background: var(--go); }
+.toggle:checked { background: #2c8f3f; }
 .toggle:checked::after { transform: translateX(24px); }
 
 /* ---------- 3.10 Chips ---------- */
