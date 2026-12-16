@@ -81,10 +81,13 @@ describe("Next tab", () => {
     expect(toggle.labels[0].textContent.trim()).toBe("Show seed details");
     expect(document.body.dataset.details).toBe("off");
     expect($("#out .prediction-details")).not.toBeNull();
+    expect($("#out .prediction-details").hidden).toBe(true);
     toggle.click();
     expect(document.body.dataset.details).toBe("on");
+    expect($("#out .prediction-details").hidden).toBe(false);
     toggle.click();
     expect(document.body.dataset.details).toBe("off");
+    expect($("#out .prediction-details").hidden).toBe(true);
   });
 
   it("folds the opened cards away and drops the ribbon on the new next box", async () => {

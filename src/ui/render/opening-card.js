@@ -6,6 +6,7 @@ import { renderItems } from "./items.js";
 
 export function predictionDetails(open) {
   const details = el("details", "prediction-details");
+  details.hidden = document.body.dataset.details !== "on";
   details.append(el("summary", null, "Prediction details"));
   const seed = open.usedSeed ?? open.seed;
   const parts = [];
