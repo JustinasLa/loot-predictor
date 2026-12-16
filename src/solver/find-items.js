@@ -1,5 +1,5 @@
 import { simulateAdventureChestOpening, predictChain } from "../loot/simulate.js";
-import { splitCardId } from "../loot/items.js";
+import { getAvailableItemsForChest, splitCardId } from "../loot/items.js";
 import {
   validateCardId, validateInteger, validateLevel, validateSeed, validateVaultPercentage
 } from "../validation.js";
@@ -15,6 +15,20 @@ function validateBudget(maxNodes) {
 
 function status(nodesVisited, stopped, truncated, maxNodes) {
   return { nodesVisited, stopped, truncated, complete: !stopped && !truncated, maxNodes };
+}
+
+// Targets are checked against what the chest can drop before any simulation:
+// an unreachable target would otherwise burn the whole search budget.
+function targetSet(targets, cardId, vaultPercentage) {
+  if (!Array.isArray(targets) || !targets.every((target) => typeof target === "string")) {
+    throw new TypeError("targets must be an array of item ids");
+  }
+  const reachable = new Set(getAvailableItemsForChest(cardId).map((item) => item.baseName));
+  const [chestType, eventType] = splitCardId(cardId);
+  if (chestType === "adventure" && vaultPercentage > 0) reachable.add(`${eventType}KeyIcon`);
+  const unreachable = targets.filter((target) => !reachable.has(target));
+  if (unreachable.length > 0) throw new Error(`${cardId} cannot drop: ${unreachable.join(", ")}`);
+  return new Set(targets);
 }
 
 // Both public APIs drive the same generator. Each yield represents one
@@ -59,7 +73,7 @@ function* searchLinear(startSeed, cardId, targets, {
   validateVaultPercentage(vaultPercentage);
   validateBudget(maxNodes);
 
-  const remaining = new Set(targets);
+  const remaining = targetSet(targets, cardId, vaultPercentage);
   const path = [];
   let seed = startSeed;
   let nodesVisited = 0;
@@ -119,9 +133,9 @@ function* searchAdventure({
   validateVaultPercentage(vaultPercentage);
   validateBudget(maxNodes);
 
-  const targetSet = new Set(targets);
+  const wanted = targetSet(targets, cardId, vaultPercentage);
   const emptyPath = { path: [], cost: 0 };
-  if (targetSet.size === 0) {
+  if (wanted.size === 0) {
     return {
       found: true, shortest: emptyPath, cheapest: emptyPath, same: true, solutions: 1,
       maxDepth, ...status(0, false, false, maxNodes)
@@ -155,7 +169,7 @@ function* searchAdventure({
       const newFound = new Set(foundItems);
       const hits = [];
       for (const item of result.items) {
-        if (targetSet.has(item.baseName)) {
+        if (wanted.has(item.baseName)) {
           newFound.add(item.baseName);
           hits.push(item.baseName);
         }
@@ -164,7 +178,7 @@ function* searchAdventure({
       const keysFound = result.items.filter((item) => item.baseName.endsWith("KeyIcon")).length;
       const newCost = cost + 1 - keysFound;
       const newPath = [...path, { level, items: result.items, hits, usedSeed: seed }];
-      if (newFound.size === targetSet.size) {
+      if (newFound.size === wanted.size) {
         const solution = { path: newPath, cost: newCost };
         solutions++;
         if (!shortest) shortest = solution; // Breadth-first traversal finds it first.

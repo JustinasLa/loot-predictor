@@ -35,7 +35,10 @@ Interactive Find searches remain cancellable and stop after 100,000 simulated
 openings. A stopped or limited run explicitly marks its results as incomplete;
 its routes are the best found so far. Library callers can set `maxNodes` on the
 async search APIs, while the synchronous APIs retain an unlimited node budget
-unless one is supplied. Targets match item IDs across all listed rarities.
+unless one is supplied. Targets must be an array of item IDs the chest can drop
+(an adventure chest's vault key counts when the vault percentage is above 0);
+anything else throws before any simulation. Targets match item IDs across all
+listed rarities.
 
 ## Run
 
