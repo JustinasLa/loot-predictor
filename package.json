@@ -15,14 +15,14 @@
     "test:coverage": "vitest run --coverage"
   },
   "devDependencies": {
-    "@tailwindcss/vite": "^4.3.3",
-    "@vitest/coverage-istanbul": "^5.0.3",
+    "@tailwindcss/vite": "^4.3.5",
+    "@vitest/coverage-istanbul": "^5.1.2",
     "jsdom": "^26.1.0",
     "tailwindcss": "^4.3.3",
     "vite": "^6.4.3",
     "vitest": "^5.0.3"
   },
   "dependencies": {
-    "@fontsource-variable/baloo-2": "^5.3.0"
+    "@fontsource-variable/baloo-2": "^5.3.1"
   }
 }
