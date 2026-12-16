@@ -69,11 +69,10 @@
 
 /* ---- Seed details: hidden unless Settings > Show seed details ---- */
 .prediction-details { font-size: var(--t-small); color: var(--ink-muted); }
-.prediction-details summary { cursor: pointer; font-weight: 800; min-height: 32px; display: flex; align-items: center; }
+.prediction-details summary { cursor: pointer; font-weight: 800; min-height: var(--tap-min); display: flex; align-items: center; }
 .seed-text { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
-body:not([data-details="on"]) .prediction-details {
-  position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
-}
+/* display:none, not a visual clip: the summary must leave the Tab order too. */
+body:not([data-details="on"]) .prediction-details { display: none; }
 
 /* ---- Past (history) variant ---- */
 .open-box.is-past { background: var(--panel-sunk); box-shadow: none; border: 0; padding: 12px; gap: 10px; }
