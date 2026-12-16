@@ -66,6 +66,41 @@ describe("CLI", () => {
     expect(error).toHaveBeenCalledWith(`no such chest in save: ${cardId}`);
   });
 
+  it("applies --vault and --level to adventure predictions", async () => {
+    const { parseSavegame } = await import("../src/save/parse.js");
+    const { predictChain } = await import("../src/loot/simulate.js");
+    const state = parseSavegame(JSON.stringify(savegame())).adventure_Zeus;
+    const expected = predictChain(state.initialSeed, "adventure_Zeus", 1, { level: 1, vaultPercentage: 100 })[0];
+    await run("save.json", "adventure_Zeus", "1", "--vault", "100", "--level", "1");
+    const lines = output.mock.calls.flat().join("\n");
+    expect(expected.items.some((item) => item.baseName === "ZeusKeyIcon")).toBe(true);
+    for (const item of expected.items) expect(lines).toContain(item.name);
+    expect(lines).toContain(`-> nextSeed ${expected.nextSeed}`);
+  });
+
+  it("prints parseable JSON for the predicted chain", async () => {
+    await expect(run("save.json", "adventure_Zeus", "2", "--vault", "100", "--json")).rejects.toThrow("exit:0");
+    const chain = JSON.parse(output.mock.calls.flat().join("\n"));
+    expect(chain).toHaveLength(2);
+    expect(chain[0]).toMatchObject({ open: 1 });
+    expect(chain[0].items.some((item) => item.baseName === "ZeusKeyIcon")).toBe(true);
+  });
+
+  it.each([
+    [["--vault", "101"], "vault percentage must be a number from 0 to 100"],
+    [["--level", "0"], "level must be an integer from 1 to 100"],
+    [["--vault", "abc"], "vault percentage must be a number from 0 to 100"]
+  ])("rejects invalid adventure options %j", async (options, message) => {
+    await expect(run("save.json", "adventure_Zeus", "1", ...options)).rejects.toThrow("exit:1");
+    expect(error).toHaveBeenCalledWith(message);
+    expect(output).not.toHaveBeenCalled();
+  });
+
+  it("rejects adventure options on non-adventure chests", async () => {
+    await expect(run("save.json", "big", "1", "--vault", "50")).rejects.toThrow("exit:1");
+    expect(error).toHaveBeenCalledWith("--vault and --level are only valid for adventure chests");
+  });
+
   it("prints adventure key rolls and every chained next seed", async () => {
     await run("save.json", "adventure_Zeus", "2");
     const lines = output.mock.calls.flat().join("\n");
