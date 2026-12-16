@@ -6,6 +6,7 @@ beforeEach(async () => {
   vi.resetModules();
   document.body.innerHTML = `
     <button id="opener" aria-expanded="false">Open</button>
+    <a class="skip-link" href="#main-content">Skip to content</a>
     <div id="demo-sheet" class="sheet-layer is-hidden">
       <div class="sheet-backdrop" data-sheet-close></div>
       <div class="sheet" role="dialog" aria-modal="true">
@@ -13,6 +14,7 @@ beforeEach(async () => {
         <button id="hidden-one" class="is-hidden">Hidden</button>
         <input id="middle" />
         <input id="secret" type="hidden" />
+        <details id="advanced"><summary id="advanced-summary">Advanced</summary><button id="advanced-hidden">Hidden setting</button></details>
         <button id="last" data-sheet-action>Go</button>
       </div>
     </div>
@@ -33,12 +35,14 @@ describe("sheet component", () => {
     document.body.insertAdjacentHTML("afterbegin", '<header class="hud"></header><main id="main-content" inert></main>');
     sheet.openSheet("demo-sheet");
     expect($(".hud").hasAttribute("inert")).toBe(true);
+    expect($(".skip-link").hasAttribute("inert")).toBe(true);
     sheet.openSheet("empty-sheet");
     sheet.closeSheet("empty-sheet");
     // Another sheet is still open: the background stays inert.
     expect($(".hud").hasAttribute("inert")).toBe(true);
     sheet.closeSheet("demo-sheet");
     expect($(".hud").hasAttribute("inert")).toBe(false);
+    expect($(".skip-link").hasAttribute("inert")).toBe(false);
     expect($("#main-content").hasAttribute("inert")).toBe(true);
     expect("inertWas" in $(".hud").dataset).toBe(false);
   });
@@ -95,6 +99,20 @@ describe("sheet component", () => {
     expect(key("ArrowDown").defaultPrevented).toBe(false);
     key("Escape");
     expect(sheet.isSheetOpen("demo-sheet")).toBe(false);
+    expect(document.activeElement).toBe($("#first"));
+  });
+
+  it("keeps controls in a closed details section out of the focus cycle", () => {
+    $("#last").insertAdjacentHTML("afterend", '<details id="tail-details"><summary id="tail-summary">Advanced</summary><button id="tail-hidden">Hidden setting</button></details>');
+    sheet.openSheet("demo-sheet");
+    $("#tail-summary").focus();
+    expect(key("Tab").defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe($("#first"));
+    expect(key("Tab", true).defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe($("#tail-summary"));
+    $("#tail-details").open = true;
+    $("#tail-hidden").focus();
+    expect(key("Tab").defaultPrevented).toBe(true);
     expect(document.activeElement).toBe($("#first"));
   });
 
