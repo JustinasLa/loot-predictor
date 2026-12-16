@@ -12,7 +12,7 @@ vi.mock("../../src/solver/find-items.js", async (importOriginal) => {
 
 import {
   $, $$, KEY, stored, dispatch, input, chest, target, markOpened, init, upload, restored,
-  deferred, xpRoute, eggRoute, setupApp, xpModule, findModule, realFind,
+  deferred, xpRoute, eggRoute, setupApp, openHistory, xpModule, findModule, realFind,
 } from "../helpers/app-harness.js";
 
 import { predictChain } from "../../src/loot/simulate.js";
@@ -73,6 +73,7 @@ describe("search lifecycle and route safety", () => {
 
   it("bounds route history while preserving every committed step and the final seed", async () => {
     await init(restored({ ui: { cardId: "adventure_Zeus" } }));
+    openHistory();
     const chain = predictChain(42, "adventure_Zeus", 101, { level: 4 });
     xpModule.findOptimalXpPath.mockResolvedValueOnce({ path: chain.map((open) => ({ ...open, usedSeed: open.seed, level: 4, xp: 4 })), xp: 404, nodesVisited: 101 });
     await xpRoute(101);

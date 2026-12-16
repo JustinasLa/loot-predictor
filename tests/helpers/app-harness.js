@@ -26,6 +26,12 @@ export const $$ = (selector) => [...document.querySelectorAll(selector)];
 export const stored = () => JSON.parse(localStorage.getItem(KEY));
 export const dispatch = (selector, type = "click") => $(selector).dispatchEvent(new Event(type, { bubbles: true }));
 
+/** Expands the opened-history section and lets the app render it. */
+export function openHistory() {
+  $("#history-section").open = true;
+  dispatch("#history-section", "toggle");
+}
+
 export function input(selector, value, type = "change") {
   $(selector).value = String(value);
   dispatch(selector, type);
