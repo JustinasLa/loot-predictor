@@ -10,6 +10,8 @@ import { invalidateXp } from "./xp-planner.js";
 import { invalidateFind, resetItemFilters, syncFindPanel } from "./find.js";
 import { showTab, enterBoxScreen } from "./navigation.js";
 
+let syncingFromStorage = false;
+
 export const IMPORT_ERRORS = {
   noBoxes: "No boxes found in this save.",
   badFile: "That's not an Eatventure save.",
@@ -29,6 +31,7 @@ function readSave(file) {
 }
 
 export function persist() {
+  if (syncingFromStorage) return;
   let count = "5";
   let vault = "0";
   try { count = String(previewCount()); } catch { /* keep a valid preference while an input is being edited */ }
@@ -158,6 +161,18 @@ function restore() {
 }
 
 export function initSession() {
+  window.addEventListener("storage", (event) => {
+    if (event.key !== storage.STORAGE_KEY || !event.newValue) return;
+    state.saveLoadToken++;
+    invalidateXp();
+    invalidateFind();
+    syncingFromStorage = true;
+    try {
+      restore();
+    } finally {
+      syncingFromStorage = false;
+    }
+  });
   for (const id of ["#load-save", "#load-save-menu", "#welcome-load-save"]) {
     $(id).addEventListener("click", () => $("#save").click());
   }
