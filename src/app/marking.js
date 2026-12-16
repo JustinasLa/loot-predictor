@@ -49,11 +49,11 @@ export function undoOpen(cardId, boxState, before, after) {
   return true;
 }
 
-/** Redraws the opened count, the live status line and the history list. */
+/** Redraws the opened count, the live status line and, when expanded, the history list. */
 export function syncMarking(cardId, boxState) {
   $("#history-count").textContent = boxState.opened ? `(${boxState.opened})` : "";
   $("#open-status").textContent = boxState.opened ? `${boxState.opened} opened so far.` : "Nothing opened yet.";
-  renderHistory($("#history"), cardId, boxState.history);
+  if ($("#history-section").open) renderHistory($("#history"), cardId, boxState.history);
 }
 
 // Marks from the Settings sheet, then closes it so the cards, the toast or
@@ -64,6 +64,12 @@ function markFromSettings(action) {
 }
 
 export function initMarking() {
+  // The history list is rendered lazily: rebuilding up to MAX_HISTORY cards
+  // while the section is collapsed is wasted work on every mark or refresh.
+  $("#history-section").addEventListener("toggle", (event) => {
+    if (!event.currentTarget.open) return;
+    renderHistory($("#history"), currentId(), currentState().history);
+  });
   for (const button of $$(".open-btn")) {
     button.addEventListener("click", () => markFromSettings(() => openChest(Number(button.dataset.open))));
   }

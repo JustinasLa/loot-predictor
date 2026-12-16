@@ -10,7 +10,7 @@ vi.mock("../../src/solver/find-items.js", async (importOriginal) => {
   return { ...actual, findAllPathsAsync: vi.fn(actual.findAllPathsAsync), findItemLinearAsync: vi.fn(actual.findItemLinearAsync) };
 });
 
-import { $, $$, stored, dispatch, input, markOpened, init, upload, restored, setupApp } from "../helpers/app-harness.js";
+import { $, $$, stored, dispatch, input, markOpened, init, upload, restored, setupApp, openHistory } from "../helpers/app-harness.js";
 import { predictChain } from "../../src/loot/simulate.js";
 
 setupApp();
@@ -19,6 +19,7 @@ describe("marking openings", () => {
   it("loads a save, advances the live seed, resets it and persists the baseline", async () => {
     await init();
     await upload();
+    openHistory();
     expect($("#user-filename").title).toBe("synthetic.json");
     expect($("#current-chest-name").textContent).toBe("Big Box");
     expect($("#open-status").textContent).toBe("Nothing opened yet.");
@@ -42,6 +43,7 @@ describe("marking openings", () => {
 
   it("marks many from Settings, then closes the sheet to show the cards and the toast", async () => {
     await init(restored());
+    openHistory();
     const trigger = $("#settings-trigger");
     const sheet = $("#settings-sheet");
     expect($("#mark-many-title").textContent).toBe("Mark many opened");
@@ -134,6 +136,7 @@ describe("marking openings", () => {
 
   it("caps a custom opening batch at 10000", async () => {
     await init(restored({ ui: { cardId: "egg_Rare", count: "1" } }));
+    openHistory();
     input("#open-custom", 10001);
     dispatch("#open-custom-go");
     expect(stored().live.egg_Rare.opened).toBe(10000);
@@ -141,5 +144,19 @@ describe("marking openings", () => {
     expect($("#history").querySelectorAll(".open-box")).toHaveLength(100);
     expect($("#history .open-title").textContent).toBe("Opened #10000");
     expect(stored().live.egg_Rare.seed).toBe(predictChain(42, "egg_Rare", 10000).at(-1).nextSeed);
+  });
+
+  it("renders history only while the section is expanded", async () => {
+    await init(restored());
+    expect($("#history-section").open).toBe(false);
+    markOpened(2);
+    expect($("#history").textContent).toBe("Nothing opened yet.");
+    openHistory();
+    expect($("#history .open-title").textContent).toBe("Opened #2");
+    markOpened(1);
+    expect($("#history .open-title").textContent).toBe("Opened #3");
+    $("#history-section").open = false;
+    markOpened(1);
+    expect($$("#history .open-box")).toHaveLength(3);
   });
 });

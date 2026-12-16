@@ -12,7 +12,7 @@ vi.mock("../../src/solver/find-items.js", async (importOriginal) => {
 
 import {
   $, $$, KEY, stored, dispatch, input, chest, target, markOpened, init, upload, restored,
-  deferred, xpRoute, eggRoute, setupApp, xpModule, findModule, realFind,
+  deferred, xpRoute, eggRoute, setupApp, openHistory, xpModule, findModule, realFind,
 } from "../helpers/app-harness.js";
 
 import { predictChain } from "../../src/loot/simulate.js";
@@ -32,6 +32,7 @@ describe("numeric controls", () => {
 
   it("persists valid seed advances and history when the preview count is invalid", async () => {
     await init(restored());
+    openHistory();
     input("#count", 201);
     dispatch('.open-btn[data-open="5"]');
     expect(stored().live.big.opened).toBe(5);
