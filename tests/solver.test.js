@@ -1,16 +1,26 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { findItemLinear, findAllPaths } from "../src/solver/find-items.js";
 import { findOptimalXpPath } from "../src/solver/xp-path.js";
-import { simulateAdventureChestOpening, predictChain } from "../src/loot/simulate.js";
+import { adventureOpener, simulateAdventureChestOpening, predictChain } from "../src/loot/simulate.js";
 import { totalXp } from "../src/loot/xp.js";
 import { item } from "./fixtures.js";
 
 vi.mock("../src/loot/simulate.js", async (importOriginal) => {
   const actual = await importOriginal();
-  return { ...actual, simulateAdventureChestOpening: vi.fn(actual.simulateAdventureChestOpening) };
+  return {
+    ...actual,
+    adventureOpener: vi.fn(actual.adventureOpener),
+    simulateAdventureChestOpening: vi.fn(actual.simulateAdventureChestOpening)
+  };
 });
-const realSimulate = (await vi.importActual("../src/loot/simulate.js")).simulateAdventureChestOpening;
-beforeEach(() => { simulateAdventureChestOpening.mockReset().mockImplementation(realSimulate); });
+const actual = await vi.importActual("../src/loot/simulate.js");
+const realSimulate = actual.simulateAdventureChestOpening;
+beforeEach(() => {
+  simulateAdventureChestOpening.mockReset().mockImplementation(realSimulate);
+  adventureOpener.mockReset().mockImplementation(actual.adventureOpener);
+});
+// Adventure Find opens each seed through adventureOpener; fake its draws.
+const fakeOpen = (open) => adventureOpener.mockImplementation((seed) => (level) => open(seed, level));
 const options = { startSeed: 42, cardId: "adventure_Zeus", eventType: "Zeus", maxLevel: 5 };
 
 describe("linear item search", () => {
@@ -26,11 +36,24 @@ describe("linear item search", () => {
     expect(result).toMatchObject({ found: true, opens: 1 });
   });
 
-  it("reports only missing targets after reaching the limit and supports a zero limit", () => {
-    expect(findItemLinear(42, "egg_Rare", ["Pet_GoldenRetriever", "Never"], { limit: 1 }))
-      .toMatchObject({ found: false, opens: 1, path: [], missing: ["Never"], complete: true });
-    expect(findItemLinear(42, "big", ["Never"], { limit: 0 }))
-      .toMatchObject({ found: false, opens: 0, path: [], missing: ["Never"], complete: true });
+  it("reports missing targets and where found ones were after reaching the limit, and supports a zero limit", () => {
+    expect(findItemLinear(42, "egg_Rare", ["Pet_GoldenRetriever", "Pet_HouseCat"], { limit: 1 })).toMatchObject({
+      found: false, opens: 1, path: [], missing: ["Pet_HouseCat"], complete: true,
+      partial: [{ target: "Pet_GoldenRetriever", open: 1, seed: 42 }]
+    });
+    expect(findItemLinear(42, "big", ["Hat_ChefTall"], { limit: 0 }))
+      .toMatchObject({ found: false, opens: 0, path: [], missing: ["Hat_ChefTall"], partial: [], complete: true });
+  });
+
+  it("numbers a found route and reports each target at its first opening", () => {
+    const result = findItemLinear(42, "big", ["Hat_Chef", "Pet_Egg_Legendary"], { limit: 100 });
+    expect(result).toMatchObject({ found: true, opens: 79 });
+    expect(result.path.map((step) => step.open)).toEqual(Array.from({ length: 79 }, (_, index) => index + 1));
+    expect(result.path[0].hits).toEqual(["Hat_Chef", "Hat_Chef"]);
+    expect(result.path.filter((step) => step.hits.length > 0)).toHaveLength(2);
+    expect(result.path[78].hits).toEqual(["Pet_Egg_Legendary"]);
+    expect(findItemLinear(42, "big", ["Hat_Chef", "Pet_Egg_Legendary"], { limit: 78 }).partial)
+      .toEqual([{ target: "Hat_Chef", open: 1, seed: 42 }]);
   });
 
   it("forwards adventure options and reports vault keys as hits", () => {
@@ -49,36 +72,43 @@ describe("adventure item search", () => {
   });
 
   it("searches every permitted level, bounds depth and honours stop", () => {
-    const result = findAllPaths({ ...options, maxLevel: 4, targets: ["Never"], maxDepth: 1 });
-    expect(result).toMatchObject({ found: false, maxDepth: 1, nodesVisited: 4, complete: true });
-    expect(findAllPaths({ ...options, targets: ["Never"], shouldStop: () => true }))
+    const result = findAllPaths({ ...options, maxLevel: 4, targets: ["Ring_Thunder"], maxDepth: 1 });
+    expect(result).toMatchObject({ found: false, maxDepth: 1, nodesVisited: 4, complete: true, partial: [] });
+    expect(result.closest).toEqual({ path: [], cost: 0 });
+    expect(findAllPaths({ ...options, targets: ["Ring_Thunder"], shouldStop: () => true }))
       .toMatchObject({ found: false, maxDepth: 10, nodesVisited: 0, stopped: true, complete: false });
   });
 
   it("includes intermediate levels as well as the maximum", () => {
-    expect(findAllPaths({ ...options, maxLevel: 6, targets: ["Never"], maxDepth: 1 }))
+    const levels = [];
+    adventureOpener.mockImplementation((...args) => {
+      const open = actual.adventureOpener(...args);
+      return (level) => { levels.push(level); return open(level); };
+    });
+    expect(findAllPaths({ ...options, maxLevel: 6, targets: ["Ring_Thunder"], maxDepth: 1 }))
       .toMatchObject({ found: false, maxDepth: 1, nodesVisited: 6 });
-    expect(simulateAdventureChestOpening.mock.calls.map(([, level]) => level)).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(levels).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(adventureOpener).toHaveBeenCalledTimes(1);
   });
 
   it("keeps collected sets distinct when two routes reach the same seed", () => {
-    simulateAdventureChestOpening.mockImplementation((seed, level) => {
-      if (seed === 42) return { nextSeed: 1, items: [item(level === 1 ? "A" : "B")] };
-      return { nextSeed: 2, items: [item("A")] };
+    fakeOpen((seed, level) => {
+      if (seed === 42) return { nextSeed: 1, items: [item(level === 1 ? "Ring_Wooden" : "Ring_Rubber")] };
+      return { nextSeed: 2, items: [item("Ring_Wooden")] };
     });
-    const result = findAllPaths({ ...options, maxLevel: 4, targets: ["A", "B"], maxDepth: 2 });
+    const result = findAllPaths({ ...options, maxLevel: 4, targets: ["Ring_Wooden", "Ring_Rubber"], maxDepth: 2 });
     expect(result.found).toBe(true);
-    expect(result.shortest.path.map((step) => step.hits)).toEqual([["B"], ["A"]]);
+    expect(result.shortest.path.map((step) => step.hits)).toEqual([["Ring_Rubber"], ["Ring_Wooden"]]);
   });
 
   it("compares shortest and cheapest routes when keys pay for extra openings", () => {
-    simulateAdventureChestOpening.mockImplementation((seed, level) => {
+    fakeOpen((seed, level) => {
       if (seed === 42) return level === 1
-        ? { nextSeed: 1, items: [item("A")] }
+        ? { nextSeed: 1, items: [item("Ring_Wooden")] }
         : { nextSeed: 2, items: [item("ZeusKeyIcon")] };
-      return { nextSeed: 3, items: [item("A"), item("ZeusKeyIcon")] };
+      return { nextSeed: 3, items: [item("Ring_Wooden"), item("ZeusKeyIcon")] };
     });
-    const result = findAllPaths({ ...options, maxLevel: 4, targets: ["A"], maxDepth: 3 });
+    const result = findAllPaths({ ...options, maxLevel: 4, targets: ["Ring_Wooden"], maxDepth: 3 });
     expect(result).toMatchObject({ found: true, same: false });
     expect(result.shortest).toMatchObject({ cost: 1, path: [expect.anything()] });
     expect(result.cheapest.cost).toBe(0);
@@ -86,39 +116,39 @@ describe("adventure item search", () => {
   });
 
   it("prunes equivalent repeated states and avoids cycles", () => {
-    simulateAdventureChestOpening.mockImplementation((seed) => ({ nextSeed: seed, items: [item("Unwanted")] }));
-    expect(findAllPaths({ ...options, targets: ["Never"], maxDepth: 5 }))
+    fakeOpen((seed) => ({ nextSeed: seed, items: [item("Ring_Plaster")] }));
+    expect(findAllPaths({ ...options, targets: ["Ring_Thunder"], maxDepth: 5 }))
       .toMatchObject({ found: false, maxDepth: 5, nodesVisited: 5 });
   });
 
   it("keeps a longer cheaper route to the same state when it can still finish within the depth limit", () => {
     // A short paid route reaches seed 3 first. The refunded detour also reaches
     // seed 3, with enough depth left, and is the cheapest route to the target.
-    simulateAdventureChestOpening.mockImplementation((seed, level) => {
+    fakeOpen((seed, level) => {
       if (seed === 42) return level === 1
         ? { nextSeed: 3, items: [] }
         : { nextSeed: 2, items: [item("ZeusKeyIcon")] };
       if (seed === 2) return { nextSeed: 3, items: [item("ZeusKeyIcon")] };
-      return { nextSeed: 4, items: [item("Target"), item("ZeusKeyIcon")] };
+      return { nextSeed: 4, items: [item("Ring_Gold"), item("ZeusKeyIcon")] };
     });
-    const result = findAllPaths({ ...options, maxLevel: 1, targets: ["Target"], vaultPercentage: 100, maxDepth: 3 });
+    const result = findAllPaths({ ...options, maxLevel: 1, targets: ["Ring_Gold"], vaultPercentage: 100, maxDepth: 3 });
     // Use levels 1 and 4 so the first state really has two available routes.
-    const branched = findAllPaths({ ...options, maxLevel: 4, targets: ["Target"], vaultPercentage: 100, maxDepth: 3 });
+    const branched = findAllPaths({ ...options, maxLevel: 4, targets: ["Ring_Gold"], vaultPercentage: 100, maxDepth: 3 });
     expect(result.cheapest.cost).toBe(1);
     expect(branched.cheapest.cost).toBe(0);
     expect(branched.cheapest.path).toHaveLength(3);
   });
 
   it("replaces an equal-depth arrival when another branch spends fewer chests", () => {
-    simulateAdventureChestOpening.mockImplementation((seed, level) => {
+    fakeOpen((seed, level) => {
       if (seed === 42) return level === 1
         ? { nextSeed: 1, items: [] }
         : { nextSeed: 2, items: [item("ZeusKeyIcon")] };
       if (seed === 1) return { nextSeed: 3, items: [] };
       if (seed === 2) return { nextSeed: 3, items: [item("ZeusKeyIcon")] };
-      return { nextSeed: 4, items: [item("Target")] };
+      return { nextSeed: 4, items: [item("Ring_Gold")] };
     });
-    const result = findAllPaths({ ...options, maxLevel: 2, targets: ["Target"], maxDepth: 3 });
+    const result = findAllPaths({ ...options, maxLevel: 2, targets: ["Ring_Gold"], maxDepth: 3 });
     expect(result.shortest.path).toHaveLength(3);
     expect(result.cheapest.path).toHaveLength(3);
     expect(result.cheapest.cost).toBe(1);

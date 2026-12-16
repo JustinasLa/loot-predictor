@@ -86,9 +86,32 @@ export function simulateEggOpening(seed, rarity) {
 
 export function simulateAdventureChestOpening(seed, level, eventType, vaultPercentage = 0) {
   validateLevel(level);
+  return adventureOpener(seed, eventType, vaultPercentage)(level);
+}
+
+// Every level draws a prefix of one sample stream: levels differ only in rates
+// and item count. Recording that stream lets a search open one seed at many
+// levels with a single generator initialisation.
+export function adventureOpener(seed, eventType, vaultPercentage) {
   validateCardId(`adventure_${eventType}`);
   validateVaultPercentage(vaultPercentage);
   const rng = new UnityRandom(seed);
+  const samples = [];
+  return (level) => {
+    validateLevel(level);
+    let next = 0;
+    const replay = {
+      sample: () => {
+        if (next === samples.length) samples.push(rng.sample());
+        return samples[next++];
+      },
+      range: UnityRandom.prototype.range
+    };
+    return adventureOpening(replay, level, eventType, vaultPercentage);
+  };
+}
+
+function adventureOpening(rng, level, eventType, vaultPercentage) {
   const items = [];
 
   const levelData = ADVENTURE_LOOT_RATES[level - 1];

@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { savegame } from "./fixtures.js";
+import { predictChain } from "../src/loot/simulate.js";
 
 const read = vi.hoisted(() => vi.fn());
 vi.mock("node:fs", async (importOriginal) => ({ ...(await importOriginal()), readFileSync: read }));
@@ -83,6 +84,52 @@ describe("CLI", () => {
     read.mockReturnValueOnce("{}");
     await expect(run("invalid.json", "big")).rejects.toThrow("exit:1");
     expect(error).toHaveBeenCalledWith(expect.stringContaining("not a valid savegame"));
+  });
+
+  it.each(["--help", "-h"])("prints help with chest ids and an example for %s", async (flag) => {
+    await expect(run(flag)).rejects.toThrow("exit:0");
+    const lines = output.mock.calls.flat().join("\n");
+    expect(lines).toContain("usage:");
+    expect(lines).toContain("adventure_Zeus, adventure_Pirate");
+    expect(lines).toContain("example:");
+    expect(read).not.toHaveBeenCalled();
+  });
+
+  it("rejects unknown options with usage", async () => {
+    await expect(run("save.json", "big", "--fast")).rejects.toThrow("exit:1");
+    expect(error).toHaveBeenCalledWith(expect.stringMatching(/^unknown option: --fast\nusage:/));
+    expect(read).not.toHaveBeenCalled();
+  });
+
+  it("shows vault keys and overrides the replay level for adventure chests", async () => {
+    await run("save.json", "adventure_Zeus", "2", "--vault", "100");
+    expect(output.mock.calls.filter(([line]) => line.includes("Zeus Vault Key"))).toHaveLength(2);
+    vi.resetModules();
+    output.mockClear();
+    await run("--level", "100", "save.json", "adventure_Zeus", "1", "--json");
+    expect(JSON.parse(output.mock.calls[0][0])).toEqual(predictChain(42, "adventure_Zeus", 1, { level: 100 }));
+  });
+
+  it("prints parseable JSON for chains and chest lists", async () => {
+    await run("save.json", "big", "2", "--json");
+    expect(JSON.parse(output.mock.calls[0][0])).toEqual(predictChain(42, "big", 2));
+    vi.resetModules();
+    output.mockClear();
+    await expect(run("save.json", "--json")).rejects.toThrow("exit:0");
+    expect(JSON.parse(output.mock.calls[0][0]).adventure_Zeus).toEqual({ initialSeed: 42, openedCount: 7, chestId: 9, level: 5 });
+  });
+
+  it.each([
+    [["adventure_Zeus", "1", "--vault", "101"], "vault percentage must be a number from 0 to 100"],
+    [["adventure_Zeus", "1", "--vault", ""], "vault percentage must be a number from 0 to 100"],
+    [["adventure_Zeus", "1", "--vault"], "vault percentage must be a number from 0 to 100"],
+    [["adventure_Zeus", "1", "--level", "0"], "level must be an integer from 1 to 100"],
+    [["big", "1", "--level", "5"], "--vault and --level apply to adventure chests only"],
+    [["egg_Rare", "1", "--vault", "5"], "--vault and --level apply to adventure chests only"]
+  ])("rejects bad option values %j", async (args, message) => {
+    await expect(run("save.json", ...args)).rejects.toThrow("exit:1");
+    expect(error).toHaveBeenCalledWith(message);
+    expect(output).not.toHaveBeenCalled();
   });
 
   it("works as an actual process with a save file whose path contains spaces", () => {

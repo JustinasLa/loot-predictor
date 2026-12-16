@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { describe, expect, it, vi } from "vitest";
 import { simulateAdventureChestOpening } from "../src/loot/simulate.js";
 import { totalXp } from "../src/loot/xp.js";
-import { findOptimalXpPath } from "../src/solver/xp-path.js";
+import { DEFAULT_XP_MAX_NODES, findOptimalXpPath } from "../src/solver/xp-path.js";
 
 const options = {
   startSeed: 42, cardId: "adventure_Zeus", eventType: "Zeus",
@@ -120,11 +120,25 @@ describe("XP solver regression coverage", () => {
     expect(result.xp).toBeLessThanOrEqual(cap * 9);
   });
 
+  it.each([20, 30])("bounds uncapped refund searches at a %s%% key chance by a node budget", async (vaultPercentage) => {
+    const input = { ...options, maxLevel: 100, openings: 3, vaultPercentage, maxOpens: Infinity };
+    expect(await findOptimalXpPath({ ...input, openings: 0 })).toMatchObject({ maxNodes: DEFAULT_XP_MAX_NODES });
+    expect(Number.isSafeInteger(DEFAULT_XP_MAX_NODES)).toBe(true);
+    const solution = await findOptimalXpPath({ ...input, maxNodes: 20000 });
+    expect(solution).toMatchObject({ nodesVisited: 20000, truncated: true, stopped: false, maxNodes: 20000 });
+    expect(solution.path.length).toBeGreaterThan(3);
+    checkReplay(solution, input);
+  });
+
   it("accepts zero budgets and the deliberate unlimited cap", async () => {
     expect(await findOptimalXpPath({ ...options, openings: 0, maxOpens: Infinity }))
       .toMatchObject({ xp: 0, path: [], nodesVisited: 0, stopped: false, truncated: false });
     expect(await findOptimalXpPath({ ...options, maxOpens: 0 }))
       .toMatchObject({ xp: 0, path: [], nodesVisited: 0, stopped: false, truncated: true });
+    expect(await findOptimalXpPath({ ...options, maxNodes: 0 }))
+      .toMatchObject({ xp: 0, path: [], nodesVisited: 0, stopped: false, truncated: true });
+    expect(await findOptimalXpPath({ ...options, maxNodes: Infinity }))
+      .toMatchObject({ nodesVisited: 6, truncated: false, maxNodes: Infinity });
     expect(await findOptimalXpPath({ ...options, vaultPercentage: 0.5 }))
       .toMatchObject({ stopped: false });
   });
@@ -150,6 +164,7 @@ describe("XP solver regression coverage", () => {
     ["maxLevel", 0], ["maxLevel", 101], ["maxLevel", 1.5],
     ["openings", -1], ["openings", 1.5], ["openings", Infinity], ["openings", Number.MAX_SAFE_INTEGER + 1],
     ["maxOpens", -1], ["maxOpens", 1.5], ["maxOpens", NaN], ["maxOpens", -Infinity],
+    ["maxNodes", -1], ["maxNodes", 1.5], ["maxNodes", NaN],
     ["vaultPercentage", -1], ["vaultPercentage", 101], ["vaultPercentage", Infinity], ["vaultPercentage", "50"]
   ])("rejects invalid %s=%s before shortcuts or callbacks", async (field, value) => {
     const shouldStop = vi.fn(() => true);

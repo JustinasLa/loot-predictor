@@ -1,0 +1,172 @@
+[
+ {"cardId":"small","seed":42, "opens": [
+  {"items":["Equipment: Hat_Round (Rare)","Equipment: Body_RedGray (Common)"],"nextSeed":361709742},
+  {"items":["Equipment: Hat_Cashier_Blue (Common)","Equipment: Tool_SoupSpoon (Common)"],"nextSeed":1402893005},
+  {"items":["Equipment: Tool_Broom (Rare)","Equipment: Tool_Hammer (Common)"],"nextSeed":816542702}
+ ]},
+ {"cardId":"small","seed":2, "opens": [
+  {"items":["9 Pet Food","Equipment: Tool_Knife (Common)"],"nextSeed":234085668},
+  {"items":["Equipment: Tool_SoupSpoon (Common)","Equipment: Body_WhiteShirt_Belt (Common)"],"nextSeed":411248526},
+  {"items":["Equipment: Tool_Hammer (Common)","Equipment: Hat_Beanie (Common)"],"nextSeed":417886932}
+ ]},
+ {"cardId":"small","seed":10, "opens": [
+  {"items":["12 Pet Food","Pet Egg: Pet_Egg_Common (Common)"],"nextSeed":1548100671},
+  {"items":["Equipment: Body_WhiteShirt_Belt (Common)","11 Pet Food"],"nextSeed":1898067610},
+  {"items":["Equipment: Hat_Cashier (Common)","Equipment: Tool_WoodSpoon (Common)"],"nextSeed":497618086}
+ ]},
+ {"cardId":"big","seed":42, "opens": [
+  {"items":["Equipment: Hat_Round (Rare)","Equipment: Body_RedGray (Common)","Equipment: Hat_Chef (Common)","Equipment: Body_Waiter (Rare)","Equipment: Tool_MetalSpatula (Common)","Equipment: Hat_Chef (Common)"],"nextSeed":1085775344},
+  {"items":["Equipment: Hat_SushiMaster (Legendary)","Equipment: Tool_Broom (Rare)","Equipment: Hat_Fireman (Rare)","Equipment: Body_Kimono_Black (Epic)","Equipment: Hat_ChefTall_Dark (Legendary)","Equipment: Tool_FlourSpoon (Rare)"],"nextSeed":1164183751},
+  {"items":["Equipment: Body_Apron_White (Rare)","Equipment: Hat_Barista (Common)","Equipment: Hat_Barista (Common)","Equipment: Hat_CoolCap (Rare)","Equipment: Hat_Cashier_Blue (Common)","Equipment: Tool_Whisk (Epic)"],"nextSeed":2055689414}
+ ]},
+ {"cardId":"event_Mine","seed":42, "opens": [
+  {"items":["Equipment: Hat_Round (Rare)","Equipment: Body_RedGray (Common)","Equipment: Hat_Chef (Common)","Equipment: Body_Waiter (Rare)","Equipment: Tool_MetalSpatula (Common)","Equipment: Hat_Chef (Common)"],"nextSeed":1085775344},
+  {"items":["Equipment: Hat_SushiMaster (Legendary)","Equipment: Tool_Broom (Rare)","Equipment: Hat_Fireman (Rare)","Equipment: Body_Kimono_Black (Epic)","Equipment: Hat_Mafia (Epic)","Equipment: Tool_FlourSpoon (Rare)"],"nextSeed":1164183751},
+  {"items":["Equipment: Body_Apron_White (Rare)","Equipment: Hat_Barista (Common)","Equipment: Hat_Barista (Common)","Equipment: Hat_CoolCap (Rare)","Equipment: Hat_Cashier_Blue (Common)","Equipment: Tool_Whisk (Epic)"],"nextSeed":2055689414}
+ ]},
+ {"cardId":"event_Mine","seed":1, "opens": [
+  {"items":["Equipment: Hat_Barista (Common)","Equipment: Tool_MetalSpatula (Common)","Equipment: Body_JumperRedBlue (Rare)","Equipment: Tool_Knife (Common)","Equipment: Body_RedShirt_Belt (Common)","Equipment: Hat_Chef (Common)"],"nextSeed":687431273},
+  {"items":["Equipment: Body_Apron_White (Rare)","Equipment: Hat_Hoodie (Epic)","Equipment: Hat_Cashier_Blue (Common)","Equipment: Hat_Glasses (Epic)","Equipment: Tool_RollingPin (Epic)","Equipment: Body_ItalianChef (Legendary)"],"nextSeed":311999643},
+  {"items":["Equipment: Tool_MetalSpatula (Common)","Equipment: Tool_WoodSpoon (Common)","Equipment: Hat_Chef_Black (Epic)","Equipment: Hat_SushiChef (Rare)","Equipment: Hat_Barista (Common)","Equipment: Hat_MineLamp (Ultimate)"],"nextSeed":1234411419}
+ ]},
+ {"cardId":"event_Space","seed":42, "opens": [
+  {"items":["Equipment: Hat_Round (Rare)","Equipment: Body_RedGray (Common)","Equipment: Hat_Chef (Common)","Equipment: Body_Waiter (Rare)","Equipment: Tool_MetalSpatula (Common)","Equipment: Hat_Chef (Common)"],"nextSeed":1085775344},
+  {"items":["Equipment: Hat_SushiMaster (Legendary)","Equipment: Tool_Broom (Rare)","Equipment: Hat_Fireman (Rare)","Equipment: Body_Kimono_Black (Epic)","Equipment: Hat_Mafia (Epic)","Equipment: Tool_FlourSpoon (Rare)"],"nextSeed":1164183751},
+  {"items":["Equipment: Body_Apron_White (Rare)","Equipment: Hat_Barista (Common)","Equipment: Hat_Barista (Common)","Equipment: Hat_CoolCap (Rare)","Equipment: Hat_Cashier_Blue (Common)","Equipment: Tool_Whisk (Epic)"],"nextSeed":2055689414}
+ ]},
+ {"cardId":"event_Space","seed":1, "opens": [
+  {"items":["Equipment: Hat_Barista (Common)","Equipment: Tool_MetalSpatula (Common)","Equipment: Body_JumperRedBlue (Rare)","Equipment: Tool_Knife (Common)","Equipment: Body_RedShirt_Belt (Common)","Equipment: Hat_Chef (Common)"],"nextSeed":687431273},
+  {"items":["Equipment: Body_Apron_White (Rare)","Equipment: Hat_Hoodie (Epic)","Equipment: Hat_Cashier_Blue (Common)","Equipment: Hat_Glasses (Epic)","Equipment: Tool_RollingPin (Epic)","Equipment: Body_ItalianChef (Legendary)"],"nextSeed":311999643},
+  {"items":["Equipment: Tool_MetalSpatula (Common)","Equipment: Tool_WoodSpoon (Common)","Equipment: Hat_Chef_Black (Epic)","Equipment: Hat_SushiChef (Rare)","Equipment: Hat_Barista (Common)","Equipment: Head_Robot (Ultimate)"],"nextSeed":1234411419}
+ ]},
+ {"cardId":"event_SeaPort","seed":42, "opens": [
+  {"items":["Equipment: Hat_Round (Rare)","Equipment: Body_RedGray (Common)","Equipment: Hat_Chef (Common)","Equipment: Body_Waiter (Rare)","Equipment: Tool_MetalSpatula (Common)","Equipment: Hat_Chef (Common)"],"nextSeed":1085775344},
+  {"items":["Equipment: Hat_SushiMaster (Legendary)","Equipment: Tool_Broom (Rare)","Equipment: Hat_Fireman (Rare)","Equipment: Body_Kimono_Black (Epic)","Equipment: Hat_Mafia (Epic)","Equipment: Tool_FlourSpoon (Rare)"],"nextSeed":1164183751},
+  {"items":["Equipment: Body_Apron_White (Rare)","Equipment: Hat_Barista (Common)","Equipment: Hat_Barista (Common)","Equipment: Hat_CoolCap (Rare)","Equipment: Hat_Cashier_Blue (Common)","Equipment: Tool_Whisk (Epic)"],"nextSeed":2055689414}
+ ]},
+ {"cardId":"event_SeaPort","seed":1, "opens": [
+  {"items":["Equipment: Hat_Barista (Common)","Equipment: Tool_MetalSpatula (Common)","Equipment: Body_JumperRedBlue (Rare)","Equipment: Tool_Knife (Common)","Equipment: Body_RedShirt_Belt (Common)","Equipment: Hat_Chef (Common)"],"nextSeed":687431273},
+  {"items":["Equipment: Body_Apron_White (Rare)","Equipment: Hat_Hoodie (Epic)","Equipment: Hat_Cashier_Blue (Common)","Equipment: Hat_Glasses (Epic)","Equipment: Tool_RollingPin (Epic)","Equipment: Body_ItalianChef (Legendary)"],"nextSeed":311999643},
+  {"items":["Equipment: Tool_MetalSpatula (Common)","Equipment: Tool_WoodSpoon (Common)","Equipment: Hat_Chef_Black (Epic)","Equipment: Hat_SushiChef (Rare)","Equipment: Hat_Barista (Common)","Equipment: Head_Shark (Ultimate)"],"nextSeed":1234411419}
+ ]},
+ {"cardId":"event_MiddleAges","seed":42, "opens": [
+  {"items":["Equipment: Hat_Round (Rare)","Equipment: Body_RedGray (Common)","Equipment: Hat_Chef (Common)","Equipment: Body_Waiter (Rare)","Equipment: Tool_MetalSpatula (Common)","Equipment: Hat_Chef (Common)"],"nextSeed":1085775344},
+  {"items":["Equipment: Hat_SushiMaster (Legendary)","Equipment: Tool_Broom (Rare)","Equipment: Hat_Fireman (Rare)","Equipment: Body_Kimono_Black (Epic)","Equipment: Hat_Mafia (Epic)","Equipment: Tool_FlourSpoon (Rare)"],"nextSeed":1164183751},
+  {"items":["Equipment: Body_Apron_White (Rare)","Equipment: Hat_Barista (Common)","Equipment: Hat_Barista (Common)","Equipment: Hat_CoolCap (Rare)","Equipment: Hat_Cashier_Blue (Common)","Equipment: Tool_Whisk (Epic)"],"nextSeed":2055689414}
+ ]},
+ {"cardId":"event_MiddleAges","seed":1, "opens": [
+  {"items":["Equipment: Hat_Barista (Common)","Equipment: Tool_MetalSpatula (Common)","Equipment: Body_JumperRedBlue (Rare)","Equipment: Tool_Knife (Common)","Equipment: Body_RedShirt_Belt (Common)","Equipment: Hat_Chef (Common)"],"nextSeed":687431273},
+  {"items":["Equipment: Body_Apron_White (Rare)","Equipment: Hat_Hoodie (Epic)","Equipment: Hat_Cashier_Blue (Common)","Equipment: Hat_Glasses (Epic)","Equipment: Tool_RollingPin (Epic)","Equipment: Body_ItalianChef (Legendary)"],"nextSeed":311999643},
+  {"items":["Equipment: Tool_MetalSpatula (Common)","Equipment: Tool_WoodSpoon (Common)","Equipment: Hat_Chef_Black (Epic)","Equipment: Hat_SushiChef (Rare)","Equipment: Hat_Barista (Common)","Equipment: Hat_RoyalCrown (Ultimate)"],"nextSeed":1234411419}
+ ]},
+ {"cardId":"pet","seed":42, "opens": [
+  {"items":["Pet Egg: Pet_Egg_Rare (Rare)","Pet Egg: Pet_Egg_Common (Common)","Pet Egg: Pet_Egg_Common (Common)","150 Pet Food"],"nextSeed":1122627734},
+  {"items":["Pet Egg: Pet_Egg_Common (Common)","Pet Egg: Pet_Egg_Rare (Rare)","Pet Egg: Pet_Egg_Rare (Rare)","150 Pet Food"],"nextSeed":128030795},
+  {"items":["Pet Egg: Pet_Egg_Common (Common)","Pet Egg: Pet_Egg_Rare (Rare)","Pet Egg: Pet_Egg_Epic (Epic)","150 Pet Food"],"nextSeed":1391882020}
+ ]},
+ {"cardId":"pet","seed":12, "opens": [
+  {"items":["Pet Egg: Pet_Egg_Ultimate (Ultimate)","Pet Egg: Pet_Egg_Common (Common)","Pet Egg: Pet_Egg_Common (Common)","150 Pet Food"],"nextSeed":256573526},
+  {"items":["Pet Egg: Pet_Egg_Rare (Rare)","Pet Egg: Pet_Egg_Common (Common)","Pet Egg: Pet_Egg_Common (Common)","150 Pet Food"],"nextSeed":1843060974},
+  {"items":["Pet Egg: Pet_Egg_Common (Common)","Pet Egg: Pet_Egg_Epic (Epic)","Pet Egg: Pet_Egg_Common (Common)","150 Pet Food"],"nextSeed":206988361}
+ ]},
+ {"cardId":"clan","seed":42, "opens": [
+  {"items":["Equipment: Hat_Mafia (Epic)","Equipment: Body_Waiter (Rare)","Equipment: Hat_Fireman (Rare)","Equipment: Body_Kimono_Black (Epic)","Equipment: Tool_FlourSpoon (Rare)","Equipment: Hat_Fireman (Rare)"],"nextSeed":1085775344},
+  {"items":["Equipment: Hat_SushiMaster (Legendary)","Equipment: Tool_Wok (Epic)","Equipment: Hat_Chef_Black (Epic)","Equipment: Body_ToolBelt (Legendary)","Equipment: Hat_ChefTall_Dark (Legendary)","Equipment: Tool_RollingPin (Epic)"],"nextSeed":1164183751},
+  {"items":["Equipment: Body_Apron_Purple (Epic)","Equipment: Hat_TrafficCone (Rare)","Equipment: Hat_TrafficCone (Rare)","Equipment: Hat_ChefTall (Epic)","Equipment: Hat_CoolCap (Rare)","Equipment: Tool_Whisk (Epic)"],"nextSeed":2055689414}
+ ]},
+ {"cardId":"clan","seed":1, "opens": [
+  {"items":["Equipment: Hat_TrafficCone (Rare)","Equipment: Tool_FlourSpoon (Rare)","Equipment: Body_Box (Epic)","Equipment: Tool_Broom (Rare)","Equipment: Body_Apron_White (Rare)","Equipment: Hat_Fireman (Rare)"],"nextSeed":687431273},
+  {"items":["Equipment: Body_Apron_White (Rare)","Equipment: Hat_Leperchaun (Legendary)","Equipment: Hat_CoolCap (Rare)","Equipment: Hat_ElderBeard (Legendary)","Equipment: Tool_RollingPin (Epic)","Equipment: Body_ItalianChef (Legendary)"],"nextSeed":311999643},
+  {"items":["Equipment: Tool_FlourSpoon (Rare)","Equipment: Tool_NoodleSpoon (Rare)","Equipment: Hat_Chef_Black (Epic)","Equipment: Hat_Hoodie (Epic)","Equipment: Hat_TrafficCone (Rare)","Equipment: Tool_WarriorCleaver (Mythic)"],"nextSeed":1234411419}
+ ]},
+ {"cardId":"adventure_Zeus","seed":42,"level":4,"vaultPercentage":50, "opens": [
+  {"items":["Equipment: Ring_Bronze (Common)","Zeus Vault Key"],"keyRoll":12,"nextSeed":1122627734},
+  {"items":["Equipment: Ring_Rubber (Common)"],"keyRoll":61,"nextSeed":128030795},
+  {"items":["Equipment: Ring_Rubber (Common)"],"keyRoll":88,"nextSeed":1391882020}
+ ]},
+ {"cardId":"adventure_Zeus","seed":42,"level":24,"vaultPercentage":50, "opens": [
+  {"items":["Equipment: Ring_Bronze (Common)","Equipment: Ring_Rubber (Common)","Zeus Vault Key"],"keyRoll":16,"nextSeed":563913476},
+  {"items":["Equipment: Ring_Wooden (Common)","Equipment: Ring_Wooden (Common)","Zeus Vault Key"],"keyRoll":8,"nextSeed":846178229},
+  {"items":["Equipment: Ring_Silver (Rare)","Equipment: Ring_Rubber (Common)"],"keyRoll":89,"nextSeed":2028366170}
+ ]},
+ {"cardId":"adventure_Zeus","seed":42,"level":39,"vaultPercentage":50, "opens": [
+  {"items":["Equipment: Ring_Silver (Rare)","Equipment: Ring_Rubber (Common)","Equipment: Ring_Wooden (Common)"],"keyRoll":72,"nextSeed":1101493307},
+  {"items":["Equipment: Ring_Silver (Rare)","Equipment: Ring_Gold (Epic)","Equipment: Ring_Candy (Rare)","Zeus Vault Key"],"keyRoll":45,"nextSeed":792643645},
+  {"items":["Equipment: Ring_Wooden (Common)","Equipment: Ring_Bronze (Common)","Equipment: Ring_Onion (Rare)"],"keyRoll":84,"nextSeed":277119409}
+ ]},
+ {"cardId":"adventure_Zeus","seed":42,"level":59,"vaultPercentage":50, "opens": [
+  {"items":["Equipment: Ring_Silver (Rare)","Equipment: Ring_Rubber (Common)","Equipment: Ring_Wooden (Common)","Equipment: Ring_Candy (Rare)","Zeus Vault Key"],"keyRoll":17,"nextSeed":1634773126},
+  {"items":["Equipment: Ring_Candy (Rare)","Equipment: Ring_Nature (Ultimate)","Equipment: Ring_Plaster (Common)","Equipment: Ring_Plaster (Common)","Zeus Vault Key"],"keyRoll":5,"nextSeed":1894579341},
+  {"items":["Equipment: Ring_Plaster (Common)","Equipment: Ring_Wooden (Common)","Equipment: Ring_Silver (Rare)","Equipment: Ring_Candy (Rare)"],"keyRoll":71,"nextSeed":1799068950}
+ ]},
+ {"cardId":"adventure_Zeus","seed":42,"level":100,"vaultPercentage":50, "opens": [
+  {"items":["Equipment: Ring_Silver (Rare)","Equipment: Ring_Rubber (Common)","Equipment: Ring_Wooden (Common)","Equipment: Ring_Candy (Rare)","Equipment: Ring_Plaster (Common)","Zeus Vault Key"],"keyRoll":23,"nextSeed":552593494},
+  {"items":["Equipment: Ring_Plaster (Common)","Equipment: Ring_Onion (Rare)","Equipment: Ring_Plastic (Rare)","Equipment: Ring_Bee (Legendary)","Equipment: Ring_Candy (Rare)"],"keyRoll":86,"nextSeed":1171269872},
+  {"items":["Equipment: Ring_Onion (Rare)","Equipment: Ring_Bagel (Epic)","Equipment: Ring_Bagel (Epic)","Equipment: Ring_Candy (Rare)","Equipment: Ring_Gold (Epic)","Zeus Vault Key"],"keyRoll":45,"nextSeed":1592245889}
+ ]},
+ {"cardId":"adventure_Zeus","seed":1,"level":100,"vaultPercentage":50, "opens": [
+  {"items":["Equipment: Ring_Bronze (Common)","Equipment: Ring_Plaster (Common)","Equipment: Ring_Onion (Rare)","Equipment: Ring_Plaster (Common)","Equipment: Ring_Rubber (Common)","Zeus Vault Key"],"keyRoll":2,"nextSeed":532638534},
+  {"items":["Equipment: Ring_Bronze (Common)","Equipment: Ring_Bronze (Common)","Equipment: Ring_Silver (Rare)","Equipment: Ring_Wooden (Common)","Equipment: Ring_Wreath (Epic)"],"keyRoll":64,"nextSeed":43878907},
+  {"items":["Equipment: Ring_Silver (Rare)","Equipment: Ring_Gold (Epic)","Equipment: Ring_Thunder (Mythic)","Equipment: Ring_Rubber (Common)","Equipment: Ring_Onion (Rare)"],"keyRoll":61,"nextSeed":1953446}
+ ]},
+ {"cardId":"adventure_Pirate","seed":42,"level":4,"vaultPercentage":50, "opens": [
+  {"items":["Equipment: Necklace_Lai (Common)","Pirate Vault Key"],"keyRoll":12,"nextSeed":1122627734},
+  {"items":["Equipment: Necklace_Scarf (Common)"],"keyRoll":61,"nextSeed":128030795},
+  {"items":["Equipment: Necklace_Scarf (Common)"],"keyRoll":88,"nextSeed":1391882020}
+ ]},
+ {"cardId":"adventure_Pirate","seed":42,"level":24,"vaultPercentage":50, "opens": [
+  {"items":["Equipment: Necklace_Lai (Common)","Equipment: Necklace_Scarf (Common)","Pirate Vault Key"],"keyRoll":16,"nextSeed":563913476},
+  {"items":["Equipment: Necklace_Bow (Common)","Equipment: Necklace_Bow (Common)","Pirate Vault Key"],"keyRoll":8,"nextSeed":846178229},
+  {"items":["Equipment: Necklace_Bandana (Rare)","Equipment: Necklace_Scarf (Common)"],"keyRoll":89,"nextSeed":2028366170}
+ ]},
+ {"cardId":"adventure_Pirate","seed":42,"level":39,"vaultPercentage":50, "opens": [
+  {"items":["Equipment: Necklace_Bandana (Rare)","Equipment: Necklace_Scarf (Common)","Equipment: Necklace_Bow (Common)"],"keyRoll":72,"nextSeed":1101493307},
+  {"items":["Equipment: Necklace_Bandana (Rare)","Equipment: Necklace_Pearls (Epic)","Equipment: Necklace_Shelfish (Rare)","Pirate Vault Key"],"keyRoll":45,"nextSeed":792643645},
+  {"items":["Equipment: Necklace_Bow (Common)","Equipment: Necklace_Lai (Common)","Equipment: Necklace_Salt (Rare)"],"keyRoll":84,"nextSeed":277119409}
+ ]},
+ {"cardId":"adventure_Pirate","seed":42,"level":59,"vaultPercentage":50, "opens": [
+  {"items":["Equipment: Necklace_Bandana (Rare)","Equipment: Necklace_Scarf (Common)","Equipment: Necklace_Bow (Common)","Equipment: Necklace_Shelfish (Rare)","Pirate Vault Key"],"keyRoll":17,"nextSeed":1634773126},
+  {"items":["Equipment: Necklace_Shelfish (Rare)","Equipment: Necklace_Anchor (Ultimate)","Equipment: Necklace_Bands (Common)","Equipment: Necklace_Bands (Common)","Pirate Vault Key"],"keyRoll":5,"nextSeed":1894579341},
+  {"items":["Equipment: Necklace_Bands (Common)","Equipment: Necklace_Bow (Common)","Equipment: Necklace_Bandana (Rare)","Equipment: Necklace_Shelfish (Rare)"],"keyRoll":71,"nextSeed":1799068950}
+ ]},
+ {"cardId":"adventure_Pirate","seed":42,"level":100,"vaultPercentage":50, "opens": [
+  {"items":["Equipment: Necklace_Bandana (Rare)","Equipment: Necklace_Scarf (Common)","Equipment: Necklace_Bow (Common)","Equipment: Necklace_Shelfish (Rare)","Equipment: Necklace_Bands (Common)","Pirate Vault Key"],"keyRoll":23,"nextSeed":552593494},
+  {"items":["Equipment: Necklace_Bands (Common)","Equipment: Necklace_Salt (Rare)","Equipment: Necklace_Leather (Rare)","Equipment: Necklace_Compass (Legendary)","Equipment: Necklace_Shelfish (Rare)"],"keyRoll":86,"nextSeed":1171269872},
+  {"items":["Equipment: Necklace_Salt (Rare)","Equipment: Necklace_Diamond (Epic)","Equipment: Necklace_Diamond (Epic)","Equipment: Necklace_Shelfish (Rare)","Equipment: Necklace_Pearls (Epic)","Pirate Vault Key"],"keyRoll":45,"nextSeed":1592245889}
+ ]},
+ {"cardId":"adventure_Pirate","seed":1,"level":100,"vaultPercentage":50, "opens": [
+  {"items":["Equipment: Necklace_Lai (Common)","Equipment: Necklace_Bands (Common)","Equipment: Necklace_Salt (Rare)","Equipment: Necklace_Bands (Common)","Equipment: Necklace_Scarf (Common)","Pirate Vault Key"],"keyRoll":2,"nextSeed":532638534},
+  {"items":["Equipment: Necklace_Lai (Common)","Equipment: Necklace_Lai (Common)","Equipment: Necklace_Bandana (Rare)","Equipment: Necklace_Bow (Common)","Equipment: Necklace_Gold (Epic)"],"keyRoll":64,"nextSeed":43878907},
+  {"items":["Equipment: Necklace_Bandana (Rare)","Equipment: Necklace_Pearls (Epic)","Equipment: Necklace_Trident (Mythic)","Equipment: Necklace_Scarf (Common)","Equipment: Necklace_Salt (Rare)"],"keyRoll":61,"nextSeed":1953446}
+ ]},
+ {"cardId":"event_Alchemist","seed":42, "opens": [
+  {"items":["Equipment: Hat_Round (Rare)","Equipment: Body_RedGray (Common)","Equipment: Hat_Chef (Common)","Equipment: Body_Waiter (Rare)","Equipment: Tool_MetalSpatula (Common)","Equipment: Hat_Chef (Common)"],"nextSeed":1085775344},
+  {"items":["Equipment: Hat_SushiMaster (Legendary)","Equipment: Tool_Broom (Rare)","Equipment: Hat_Fireman (Rare)","Equipment: Body_Kimono_Black (Epic)","Equipment: Hat_Mafia (Epic)","Equipment: Tool_FlourSpoon (Rare)"],"nextSeed":1164183751},
+  {"items":["Equipment: Body_Apron_White (Rare)","Equipment: Hat_Barista (Common)","Equipment: Hat_Barista (Common)","Equipment: Hat_CoolCap (Rare)","Equipment: Hat_Cashier_Blue (Common)","Equipment: Tool_Whisk (Epic)"],"nextSeed":2055689414}
+ ]},
+ {"cardId":"event_Alchemist","seed":1, "opens": [
+  {"items":["Equipment: Hat_Barista (Common)","Equipment: Tool_MetalSpatula (Common)","Equipment: Body_JumperRedBlue (Rare)","Equipment: Tool_Knife (Common)","Equipment: Body_RedShirt_Belt (Common)","Equipment: Hat_Chef (Common)"],"nextSeed":687431273},
+  {"items":["Equipment: Body_Apron_White (Rare)","Equipment: Hat_Hoodie (Epic)","Equipment: Hat_Cashier_Blue (Common)","Equipment: Hat_Glasses (Epic)","Equipment: Tool_RollingPin (Epic)","Equipment: Body_ItalianChef (Legendary)"],"nextSeed":311999643},
+  {"items":["Equipment: Tool_MetalSpatula (Common)","Equipment: Tool_WoodSpoon (Common)","Equipment: Hat_Chef_Black (Epic)","Equipment: Hat_SushiChef (Rare)","Equipment: Hat_Barista (Common)","Equipment: Hat_Goggles (Ultimate)"],"nextSeed":1234411419}
+ ]},
+ {"cardId":"egg_Rare","seed":42, "opens": [
+  {"items":["Pet: Pet_GoldenRetriever (Rare)"],"nextSeed":302596119},
+  {"items":["Pet: Pet_HouseCat (Rare)"],"nextSeed":1594340376},
+  {"items":["Pet: Pet_GoldenRetriever (Rare)"],"nextSeed":1956919249}
+ ]},
+ {"cardId":"egg_Epic","seed":42, "opens": [
+  {"items":["Pet: Pet_Tortoise (Epic)"],"nextSeed":302596119},
+  {"items":["Pet: Pet_Penguin (Epic)"],"nextSeed":1594340376},
+  {"items":["Pet: Pet_Pony (Epic)"],"nextSeed":1956919249}
+ ]},
+ {"cardId":"egg_Legendary","seed":42, "opens": [
+  {"items":["Pet: Pet_Roomba (Legendary)"],"nextSeed":302596119},
+  {"items":["Pet: Pet_Panda (Legendary)"],"nextSeed":1594340376},
+  {"items":["Pet: Pet_Roomba (Legendary)"],"nextSeed":1956919249}
+ ]},
+ {"cardId":"egg_Ultimate","seed":42, "opens": [
+  {"items":["Pet: Pet_Mole (Ultimate)"],"nextSeed":302596119},
+  {"items":["Pet: Pet_RedPanda (Ultimate)"],"nextSeed":1594340376},
+  {"items":["Pet: Pet_Mole (Ultimate)"],"nextSeed":1956919249}
+ ]}
+]

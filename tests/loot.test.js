@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   determinePrizeType, getSpecificItem, simulateChestOpening,
-  simulateEggOpening, simulateAdventureChestOpening, predictChain,
+  simulateEggOpening, simulateAdventureChestOpening, adventureOpener, predictChain,
 } from "../src/loot/simulate.js";
 import { getAvailableItemsForChest, splitCardId } from "../src/loot/items.js";
 import {
@@ -117,6 +117,15 @@ describe("opening simulation", () => {
     expect(withKey.nextSeed).toBe(without.nextSeed);
     expect(simulateAdventureChestOpening(42, 1, "Pirate", 100).items.at(-1).baseName).toBe("PirateKeyIcon");
     expect(simulateAdventureChestOpening(42, 1, "Zeus")).toEqual(without);
+  });
+
+  it.each([1, 42, 2147483647, -2147483648])("reuses one seed's draws across levels in any order (seed %s)", (seed) => {
+    const levels = Array.from({ length: 100 }, (_, index) => index + 1);
+    for (const order of [levels, [...levels].reverse()]) {
+      const open = adventureOpener(seed, "Pirate", 50);
+      for (const level of order) expect(open(level)).toEqual(simulateAdventureChestOpening(seed, level, "Pirate", 50));
+    }
+    expect(() => adventureOpener(seed, "Pirate", 50)(0)).toThrow("level");
   });
 
   it.each([0, -1, 1.5, 101, NaN])("rejects adventure level %s", (level) => {

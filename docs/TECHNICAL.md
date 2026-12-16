@@ -24,15 +24,23 @@ Adventure chests let you choose a level per open, and the level you pick for
 open #1 changes every draw after it. So the best route is a search, not a
 per-open choice: a weak first open at a low level can set up a much better
 second one. Vault keys refund an opening, so a path can run deeper than the
-free-openings budget suggests.
+free-openings budget suggests. With a high vault percentage, refunds can make
+that tree endless, so `findOptimalXpPath` stops after 10,000,000 simulated
+openings unless `maxNodes` is supplied, marks the result `truncated` and
+returns the best route found so far.
 
 ### Find an item
 
 Interactive Find searches remain cancellable and stop after 100,000 simulated
 openings. A stopped or limited run explicitly marks its results as incomplete;
-its routes are the best found so far. Library callers can set `maxNodes` on the
-async search APIs, while the synchronous APIs retain an unlimited node budget
-unless one is supplied. Targets match item IDs across all listed rarities.
+its routes are the best found so far. A run that does not find every target
+returns `partial`: each target it did find, with the opening number and seed
+where it first appeared. An adventure search also returns the `closest` route
+to those targets. Library callers can set `maxNodes` on the async search APIs,
+while the synchronous APIs retain an unlimited node budget unless one is
+supplied. Targets must be an array of item IDs the chest can drop (an adventure
+chest's vault key counts when the vault percentage is above 0); anything else
+throws before any simulation. Targets match item IDs across all listed rarities.
 
 ## Run
 
@@ -59,7 +67,10 @@ reports alongside it. CI runs the same coverage check before building.
 
 ## CLI
 
-    node tools/predict.mjs <savegame.json> [cardId] [count]
+    node tools/predict.mjs <savegame.json> [cardId] [count] [--vault <0-100>] [--level <1-100>] [--json]
+
+`count` defaults to 5 (at most 10,000). `-h` or `--help` prints usage, the
+supported chest IDs and an example; any other unknown option is rejected.
 
 With no `cardId`, it lists every chest and egg in the save:
 
@@ -101,6 +112,15 @@ vault percentage is high enough for a key to drop:
         Equipment: Ring_Onion (Rare)
         [keyRoll 14]
         -> nextSeed 1814281912
+
+Adventure-only options: `--vault <0-100>` sets the vault percentage, so key
+drops show up as `Zeus Vault Key` / `Pirate Vault Key` items (default 0), and
+`--level <1-100>` previews a replay level other than the save's unlocked level.
+
+`--json` prints the `predictChain` result (or, with no `cardId`, the parsed
+chest states) as JSON for scripting:
+
+    $ node tools/predict.mjs savegame.json adventure_Zeus 3 --vault 20 --level 39 --json
 
 ## Library use
 
