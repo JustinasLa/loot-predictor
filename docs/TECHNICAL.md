@@ -53,6 +53,9 @@ savegame parsing, session persistence, both solvers, DOM rendering, app flows,
 and the CLI. Save fixtures are synthetic; no real savegame files are needed.
 
 Coverage includes every JavaScript file under `src/` and the CLI under `tools/`.
+Golden-chain tests pin exact items and next seeds for every chest and egg card
+across three opens, plus adventure checks at levels 4, 24, 39, 59 and 100 with
+a vault percentage.
 Each file must reach **100% statements, branches, functions, and lines**.
 `npm run test:coverage` writes an HTML report to `coverage/index.html` and JSON
 reports alongside it. CI runs the same coverage check before building.
