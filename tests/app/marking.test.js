@@ -110,6 +110,7 @@ describe("marking openings", () => {
     const after = stored().live.big;
     undo.click();
     expect(stored().live.big).toEqual(after);
+    expect($("#toast-region").textContent).toBe("Can't undo: this box changed since.");
   });
 
   it("opens through an upcoming card, accepts integer seeds and validates custom counts", async () => {
