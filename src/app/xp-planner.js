@@ -107,13 +107,15 @@ function syncXpEstimate() {
   // magnitude is what matters when deciding whether to hit the button.
   // Quick plans say nothing; only a wait worth knowing about is shown.
   const seconds = paths / 200000;
+  const tooLong = !Number.isFinite(seconds) || seconds >= 1e9;
   const cost =
-    seconds < 3 ? ""
+    tooLong ? "Far too long, lower Keys or top level"
+      : seconds < 3 ? ""
       : seconds < 60 ? `Takes about ${Math.round(seconds)} seconds`
       : seconds < 3600 ? `Takes about ${Math.round(seconds / 60)} minutes`
       : `Takes about ${(seconds / 3600).toFixed(1)} hours`;
   label.textContent = cost;
-  label.dataset.heavy = seconds > 20 ? "yes" : "no";
+  label.dataset.heavy = tooLong || seconds > 20 ? "yes" : "no";
 }
 
 export function syncSmartXp() {
