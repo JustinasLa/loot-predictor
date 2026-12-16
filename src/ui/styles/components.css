@@ -229,9 +229,10 @@
   box-shadow: var(--shadow-ambient);
   animation: toast-in .15s ease-out, toast-out .15s ease-in calc(var(--toast-ms, 2500ms) - 150ms) forwards;
 }
+.toast:hover, .toast:focus-within, .toast.is-paused { animation-play-state: paused; }
 .toast-art { width: 32px; height: 32px; object-fit: contain; flex: none; }
 .toast-undo {
-  margin: 0 -8px 0 4px; min-height: 40px; padding: 6px 16px;
+  margin: 0 -8px 0 4px; min-height: 48px; padding: 6px 16px;
   border: 0; border-radius: var(--radius-pill);
   background: #fff; color: var(--ink);
   font: 800 16px/1 var(--font-ui);
