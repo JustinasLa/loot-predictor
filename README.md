@@ -11,7 +11,7 @@ Everything runs in the browser. Your save is read on your own device, never uplo
 ## Features
 
 - **Next drops** — every upcoming opening, in order, with the real item art on rarity-coloured tiles.
-- **One-tap tracking** — tap **I opened it!** after opening a box in the game to stay in step, with **Undo** for mistakes.
+- **One-tap tracking** — tap **I opened it!** after opening a box in the game to stay in step, with **Undo** for mistakes, including route steps from Find and the XP planner.
 - **Find an item** — tap the pictures of the items you want and see how many openings away they are.
 - **XP planner** — for Zeus and Pirate adventures, picks the level for each opening that earns the most XP, vault keys included.
 - **Every box** — Big, Small, Pet and Club boxes, eggs, event boxes and adventure chests.

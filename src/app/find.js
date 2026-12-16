@@ -4,8 +4,9 @@ import { getAvailableItemsForChest } from "../loot/items.js";
 import { validateLevel } from "../validation.js";
 import { renderItemPicker, renderFindResult, renderError } from "../ui/render.js";
 import { itemSprites } from "../ui/render/item-picker.js";
-import { getItemPresentation } from "../ui/presentation.js";
+import { getItemPresentation, getChestPresentation } from "../ui/presentation.js";
 import { bindChipsToSelect } from "../ui/components/chips.js";
+import { showToast } from "../ui/components/toast.js";
 import { state, currentId, isAdventure, targetsFor } from "./state.js";
 import { $, $$, numberField, positiveInteger, vaultValue, reveal } from "./dom.js";
 import { contextMatches, invalidateChest, replayRoute, commitOpenings, syncSearchControls, SETTINGS_CHANGED } from "./routes.js";
@@ -149,6 +150,20 @@ export function syncFindPanel() {
   state.findLevelChestId = cardId;
 }
 
+function undoFindRoute(view, boxState, before, after) {
+  if (state.live[view.cardId] !== boxState || boxState.seed !== after) return false;
+  invalidateChest(view.cardId);
+  Object.assign(boxState, { seed: before.seed, opened: before.opened, history: before.history });
+  const selected = targetsFor(view.cardId);
+  selected.clear();
+  for (const name of before.targets) selected.add(name);
+  persist();
+  refresh();
+  syncFindPanel();
+  showToast("Undone.");
+  return true;
+}
+
 function openRoute(view, steps) {
   if (state.findView !== view || steps.length === 0) return;
   try {
@@ -159,11 +174,18 @@ function openRoute(view, steps) {
     }
     const openings = replayRoute(view, steps);
     const selected = targetsFor(view.cardId);
+    const boxState = view.state;
+    const before = { seed: boxState.seed, opened: boxState.opened, history: boxState.history.slice(), targets: [...selected] };
     invalidateChest(view.cardId);
-    commitOpenings(view.state, openings);
+    commitOpenings(boxState, openings);
+    const after = boxState.seed;
     for (const open of openings) for (const item of open.items) selected.delete(item.baseName);
     refresh();
     syncFindPanel();
+    showToast(`Marked ${openings.length} opened`, document, {
+      art: getChestPresentation(view.cardId).image,
+      action: { label: "Undo", onClick: () => undoFindRoute(view, boxState, before, after) },
+    });
     if (selected.size > 0) {
       runFind();
     } else {
