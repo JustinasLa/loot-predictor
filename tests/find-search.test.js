@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { describe, expect, it, vi } from "vitest";
 import {
   findAllPaths, findAllPathsAsync, findItemLinear, findItemLinearAsync
@@ -111,6 +112,18 @@ describe("bounded and responsive item searches", () => {
       .toMatchObject({ found: false, complete: true, truncated: false });
     expect(await findItemLinearAsync(42, "big", ["Missing"], { limit: 1, maxNodes: 1 }))
       .toMatchObject({ found: false, complete: true, truncated: false });
+  });
+
+  it("keeps a long failed linear search within a bounded heap", () => {
+    const solverUrl = new URL("../src/solver/find-items.js", import.meta.url).href;
+    const output = execFileSync(process.execPath, [
+      "--max-old-space-size=48", "--input-type=module", "-e", `
+        import { findItemLinear } from ${JSON.stringify(solverUrl)};
+        const result = findItemLinear(42, "adventure_Zeus", ["Ring_Thunder"], { level: 1, limit: 100000 });
+        console.log(JSON.stringify({ found: result.found, opens: result.opens, path: result.path.length, missing: result.missing }));
+      `
+    ], { encoding: "utf8", timeout: 15000 });
+    expect(JSON.parse(output)).toEqual({ found: false, opens: 100000, path: 0, missing: ["Ring_Thunder"] });
   });
 
   it("reports progress across batches and forwards progress errors", async () => {

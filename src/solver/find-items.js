@@ -60,7 +60,9 @@ function* searchLinear(startSeed, cardId, targets, {
   validateBudget(maxNodes);
 
   const remaining = new Set(targets);
-  const path = [];
+  // Keep only hit steps while searching so a failed long search does not retain
+  // every simulated opening; rebuild the full path by replaying only on success.
+  const hitSteps = new Map();
   let seed = startSeed;
   let nodesVisited = 0;
   let cost = 0;
@@ -68,7 +70,7 @@ function* searchLinear(startSeed, cardId, targets, {
   let truncated = false;
 
   if (remaining.size === 0) {
-    return { found: true, opens: 0, path, cost: 0, ...status(0, false, false, maxNodes) };
+    return { found: true, opens: 0, path: [], cost: 0, ...status(0, false, false, maxNodes) };
   }
 
   for (let attempt = 1; attempt <= limit; attempt++) {
@@ -78,10 +80,19 @@ function* searchLinear(startSeed, cardId, targets, {
     nodesVisited++;
     const hits = open.items.filter((item) => remaining.has(item.baseName));
     for (const hit of hits) remaining.delete(hit.baseName);
-    path.push({ ...open, hits: hits.map((hit) => hit.baseName) });
+    if (hits.length > 0) {
+      hitSteps.set(attempt, hits.map((hit) => hit.baseName));
+    }
     cost += 1 - open.items.filter((item) => item.baseName.endsWith("KeyIcon")).length;
 
     if (remaining.size === 0) {
+      const path = [];
+      let replaySeed = startSeed;
+      for (let step = 1; step <= attempt; step++) {
+        const [replayed] = predictChain(replaySeed, cardId, 1, { level, vaultPercentage });
+        path.push({ ...replayed, hits: hitSteps.get(step) ?? [] });
+        replaySeed = replayed.nextSeed;
+      }
       return { found: true, opens: attempt, path, cost, ...status(nodesVisited, false, false, maxNodes) };
     }
     seed = open.nextSeed;
