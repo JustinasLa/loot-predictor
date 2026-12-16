@@ -86,11 +86,11 @@ describe("bounded and responsive item searches", () => {
     vi.stubGlobal("MessageChannel", undefined);
     let stopped = false;
     setTimeout(() => { stopped = true; }, 0);
-    const adventure = await findAllPathsAsync({ ...options, maxDepth: 10, targets: ["Missing"], shouldStop: () => stopped });
+    const adventure = await findAllPathsAsync({ ...options, maxDepth: 10, targets: ["Ring_Thunder"], shouldStop: () => stopped });
     expect(adventure).toMatchObject({ found: false, stopped: true, truncated: false, complete: false, nodesVisited: 1 });
     stopped = false;
     setTimeout(() => { stopped = true; }, 0);
-    const linear = await findItemLinearAsync(42, "big", ["Missing"], { shouldStop: () => stopped });
+    const linear = await findItemLinearAsync(42, "big", ["Tool_ChopSticks"], { shouldStop: () => stopped });
     expect(linear).toMatchObject({ found: false, stopped: true, truncated: false, complete: false, opens: 1 });
   });
 
@@ -98,27 +98,27 @@ describe("bounded and responsive item searches", () => {
     const partial = await findAllPathsAsync({ ...options, startSeed: 42, targets: ["Ring_Bronze"], maxNodes: 1 });
     expect(partial).toMatchObject({ found: true, truncated: true, stopped: false, complete: false, nodesVisited: 1 });
     expect(partial.shortest.path).toHaveLength(1);
-    expect(await findAllPathsAsync({ ...options, targets: ["Missing"], maxNodes: 0 }))
+    expect(await findAllPathsAsync({ ...options, targets: ["Ring_Thunder"], maxNodes: 0 }))
       .toMatchObject({ found: false, truncated: true, nodesVisited: 0 });
-    expect(await findItemLinearAsync(42, "big", ["Missing"], { maxNodes: 2 }))
-      .toMatchObject({ found: false, opens: 2, truncated: true, complete: false, missing: ["Missing"] });
-    expect(findItemLinear(42, "big", ["Missing"], { shouldStop: () => true }))
+    expect(await findItemLinearAsync(42, "big", ["Tool_ChopSticks"], { maxNodes: 2 }))
+      .toMatchObject({ found: false, opens: 2, truncated: true, complete: false, missing: ["Tool_ChopSticks"] });
+    expect(findItemLinear(42, "big", ["Tool_ChopSticks"], { shouldStop: () => true }))
       .toMatchObject({ found: false, opens: 0, stopped: true });
   });
 
   it("does not mark exactly completed searches as truncated", async () => {
-    expect(await findAllPathsAsync({ ...options, maxLevel: 1, targets: ["Missing"], maxNodes: 1 }))
+    expect(await findAllPathsAsync({ ...options, maxLevel: 1, targets: ["Ring_Thunder"], maxNodes: 1 }))
       .toMatchObject({ found: false, complete: true, truncated: false });
-    expect(await findItemLinearAsync(42, "big", ["Missing"], { limit: 1, maxNodes: 1 }))
+    expect(await findItemLinearAsync(42, "big", ["Tool_ChopSticks"], { limit: 1, maxNodes: 1 }))
       .toMatchObject({ found: false, complete: true, truncated: false });
   });
 
   it("reports progress across batches and forwards progress errors", async () => {
     const progress = vi.fn();
-    const result = await findAllPathsAsync({ ...options, maxLevel: 6, targets: ["Missing"], yieldEvery: 2, onProgress: progress });
+    const result = await findAllPathsAsync({ ...options, maxLevel: 6, targets: ["Ring_Thunder"], yieldEvery: 2, onProgress: progress });
     expect(progress.mock.calls.map(([nodes]) => nodes)).toEqual([2, 4, 6, 6]);
     expect(result.complete).toBe(true);
-    await expect(findItemLinearAsync(42, "big", ["Missing"], {
+    await expect(findItemLinearAsync(42, "big", ["Tool_ChopSticks"], {
       limit: 1, onProgress: () => { throw new Error("progress failed"); }
     })).rejects.toThrow("progress failed");
   });
@@ -127,7 +127,7 @@ describe("bounded and responsive item searches", () => {
     let now = 0;
     vi.spyOn(Date, "now").mockImplementation(() => (now += 20));
     const progress = vi.fn();
-    await findAllPathsAsync({ ...options, maxLevel: 2, targets: ["Missing"], onProgress: progress });
+    await findAllPathsAsync({ ...options, maxLevel: 2, targets: ["Ring_Thunder"], onProgress: progress });
     expect(progress.mock.calls.map(([nodes]) => nodes)).toEqual([1, 2, 2]);
   });
 });
@@ -147,6 +147,22 @@ describe("search input boundaries", () => {
     expect(() => findAllPaths({ ...options, cardId: "big", targets: [] })).toThrow("adventure chest");
     expect(() => findAllPaths({ ...options, maxLevel: 101, targets: [] })).toThrow("level");
     expect(() => findAllPaths({ ...options, targets: [], maxNodes: -1 })).toThrow("maxNodes");
+  });
+  it("validates targets and returns early for unreachable ones", () => {
+    expect(() => findItemLinear(42, "big", "Hat_ChefTall")).toThrow(TypeError);
+    expect(() => findAllPaths({ ...options, targets: "Ring_Wooden" })).toThrow(TypeError);
+    const linear = findItemLinear(42, "big", ["Hat_ChefTall", "Ring_Thunder"], { limit: 50 });
+    expect(linear).toMatchObject({
+      found: false, opens: 0, nodesVisited: 0, path: [], unreachable: ["Ring_Thunder"]
+    });
+    expect(linear.missing).toEqual(["Hat_ChefTall", "Ring_Thunder"]);
+    const adventure = findAllPaths({ ...options, targets: ["Ring_Wooden", "Not_An_Item"] });
+    expect(adventure).toMatchObject({
+      found: false, nodesVisited: 0, unreachable: ["Not_An_Item"]
+    });
+    expect(adventure.missing).toEqual(["Ring_Wooden", "Not_An_Item"]);
+    expect(findItemLinear(42, "adventure_Zeus", ["ZeusKeyIcon"], { level: 1, vaultPercentage: 100 }))
+      .toMatchObject({ cost: 0 });
   });
   it("requires finite asynchronous budgets and positive yield batches", async () => {
     await expect(findAllPathsAsync({ ...options, targets: [], maxNodes: Infinity })).rejects.toThrow("maxNodes");
