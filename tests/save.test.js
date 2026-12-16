@@ -115,6 +115,14 @@ describe("parseSavegame", () => {
     expect(() => parseSavegame(JSON.stringify(save))).toThrow("AdventureInfos.Greek.UnlockedLevel");
   });
 
+  it("ignores invalid metadata for adventures whose chest is not in the save", () => {
+    const save = { GameSavegame: {
+      CharacterSavegame: { EquipmentChestSavegames: [{ ChestId: 1, Seed: 5 }] },
+      AdventuresSavegame: { AdventureInfos: { Greek: { UnlockedLevel: 150 }, Pirates: null } }
+    } };
+    expect(parseSavegame(JSON.stringify(save))).toEqual({ big: { initialSeed: 5, openedCount: undefined, chestId: 1 } });
+  });
+
   it("validates adventure metadata structures and defaults absent levels to one", () => {
     const save = savegame();
     save.Data.GameSavegame.AdventuresSavegame.AdventureInfos = [];
