@@ -30,9 +30,12 @@ free-openings budget suggests.
 
 Interactive Find searches remain cancellable and stop after 100,000 simulated
 openings. A stopped or limited run explicitly marks its results as incomplete;
-its routes are the best found so far. Library callers can set `maxNodes` on the
-async search APIs, while the synchronous APIs retain an unlimited node budget
-unless one is supplied. Targets match item IDs across all listed rarities.
+its routes are the best found so far. Linear failed results include `partial`
+entries `{ target, open, seed }` for targets already found before the stop or
+limit; failed adventure searches include the best `partial` route (`path`,
+`cost`, `found`). Library callers can set `maxNodes` on the async search APIs,
+while the synchronous APIs retain an unlimited node budget unless one is
+supplied. Targets match item IDs across all listed rarities.
 
 ## Run
 

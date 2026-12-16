@@ -61,6 +61,7 @@ function* searchLinear(startSeed, cardId, targets, {
 
   const remaining = new Set(targets);
   const path = [];
+  const partial = [];
   let seed = startSeed;
   let nodesVisited = 0;
   let cost = 0;
@@ -77,7 +78,10 @@ function* searchLinear(startSeed, cardId, targets, {
     const [open] = predictChain(seed, cardId, 1, { level, vaultPercentage });
     nodesVisited++;
     const hits = open.items.filter((item) => remaining.has(item.baseName));
-    for (const hit of hits) remaining.delete(hit.baseName);
+    for (const hit of hits) {
+      remaining.delete(hit.baseName);
+      partial.push({ target: hit.baseName, open: attempt, seed });
+    }
     path.push({ ...open, hits: hits.map((hit) => hit.baseName) });
     cost += 1 - open.items.filter((item) => item.baseName.endsWith("KeyIcon")).length;
 
@@ -89,7 +93,7 @@ function* searchLinear(startSeed, cardId, targets, {
   }
 
   return {
-    found: false, opens: nodesVisited, path: [], missing: [...remaining],
+    found: false, opens: nodesVisited, path: [], partial, missing: [...remaining],
     ...status(nodesVisited, stopped, truncated, maxNodes)
   };
 }
@@ -130,6 +134,7 @@ function* searchAdventure({
 
   const queue = [{ seed: startSeed, path: [], cost: 0, foundItems: new Set() }];
   let head = 0;
+  let bestPartial = { path: [], cost: 0, found: [] };
   // Retain every nondominated (depth, cost) arrival to a seed and collected
   // set. A shorter paid arrival preserves depth; a longer refunded arrival
   // can still provide the cheapest completion.
@@ -164,6 +169,14 @@ function* searchAdventure({
       const keysFound = result.items.filter((item) => item.baseName.endsWith("KeyIcon")).length;
       const newCost = cost + 1 - keysFound;
       const newPath = [...path, { level, items: result.items, hits, usedSeed: seed }];
+      const foundList = [...newFound];
+      if (
+        foundList.length > bestPartial.found.length ||
+        (foundList.length === bestPartial.found.length && newPath.length > bestPartial.path.length) ||
+        (foundList.length === bestPartial.found.length && newPath.length === bestPartial.path.length && newCost < bestPartial.cost)
+      ) {
+        bestPartial = { path: newPath, cost: newCost, found: foundList };
+      }
       if (newFound.size === targetSet.size) {
         const solution = { path: newPath, cost: newCost };
         solutions++;
@@ -189,7 +202,7 @@ function* searchAdventure({
   }
 
   const metadata = { maxDepth, ...status(nodesVisited, stopped, truncated, maxNodes) };
-  if (!shortest) return { found: false, ...metadata };
+  if (!shortest) return { found: false, partial: bestPartial, ...metadata };
   return {
     found: true, shortest, cheapest,
     same: shortest.path.length === cheapest.path.length && shortest.cost === cheapest.cost,
