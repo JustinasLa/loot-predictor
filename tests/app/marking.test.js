@@ -19,6 +19,7 @@ describe("marking openings", () => {
   it("loads a save, advances the live seed, resets it and persists the baseline", async () => {
     await init();
     await upload();
+    $("#history-section").open = true;
     expect($("#user-filename").title).toBe("synthetic.json");
     expect($("#current-chest-name").textContent).toBe("Big Box");
     expect($("#open-status").textContent).toBe("Nothing opened yet.");
@@ -42,6 +43,7 @@ describe("marking openings", () => {
 
   it("marks many from Settings, then closes the sheet to show the cards and the toast", async () => {
     await init(restored());
+    $("#history-section").open = true;
     const trigger = $("#settings-trigger");
     const sheet = $("#settings-sheet");
     expect($("#mark-many-title").textContent).toBe("Mark many opened");
@@ -196,12 +198,33 @@ describe("marking openings", () => {
     expect($("#out").textContent).toContain("Boxes to show must be an integer from 1 to 200");
   });
 
+  it("leaves a collapsed history alone and draws the current list when it opens", async () => {
+    await init(restored());
+    const history = $("#history");
+    const before = history.innerHTML;
+    const changes = [];
+    new MutationObserver((records) => changes.push(...records)).observe(history, { childList: true, subtree: true });
+    markOpened(2);
+    await Promise.resolve();
+    expect(changes).toHaveLength(0);
+    expect(history.innerHTML).toBe(before);
+    expect($("#history-count").textContent).toBe("(2)");
+    const section = $("#history-section");
+    section.open = true;
+    await vi.waitFor(() => expect($$("#history .open-box.is-past")).toHaveLength(2));
+    expect($("#history .open-title").textContent).toBe("Opened #2");
+    section.open = false;
+    section.dispatchEvent(new Event("toggle"));
+    expect($$("#history .open-box.is-past")).toHaveLength(2);
+  });
+
   it("rejects a custom batch over the field's max instead of clamping it", async () => {
     await init(restored({ ui: { cardId: "egg_Rare", count: "1" } }));
     input("#open-custom", 50000);
     dispatch("#open-custom-go");
     expect(stored().live.egg_Rare.opened).toBe(0);
     expect($("#out").textContent).toContain("How many? must be an integer from 1 to 10000");
+    $("#history-section").open = true;
     input("#open-custom", 10000);
     dispatch("#open-custom-go");
     expect(stored().live.egg_Rare.opened).toBe(10000);
