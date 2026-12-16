@@ -10,7 +10,7 @@ vi.mock("../../src/solver/find-items.js", async (importOriginal) => {
   return { ...actual, findAllPathsAsync: vi.fn(actual.findAllPathsAsync), findItemLinearAsync: vi.fn(actual.findItemLinearAsync) };
 });
 
-import { $, stored, dispatch, init, restored, setupApp } from "../helpers/app-harness.js";
+import { $, stored, dispatch, input, markOpened, init, restored, setupApp } from "../helpers/app-harness.js";
 import { DEMO_FILENAME } from "../../src/ui/demo.js";
 
 setupApp();
@@ -65,5 +65,29 @@ describe("session restore", () => {
     expect(stored()).toBeNull();
     dispatch("#count", "change");
     expect($("#out").textContent).toContain("Load a save file");
+  });
+
+  it("keeps the last saved Key drop % and Boxes to show while a field is invalid", async () => {
+    await init(restored({ ui: { cardId: "adventure_Zeus", count: "50", vault: "35" } }));
+    input("#vault", 150);
+    expect($("#settings-error").textContent).toContain("Key drop % must be a number from 0 to 100");
+    input("#count", 7);
+    expect(stored().ui).toMatchObject({ count: "7", vault: "35" });
+    input("#count", 0);
+    dispatch("#nav-find");
+    expect(stored().ui).toMatchObject({ count: "7", vault: "35" });
+  });
+
+  it("warns once when the tracker can't be saved, and keeps working in memory", async () => {
+    await init(restored());
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new DOMException("quota", "QuotaExceededError"); });
+    markOpened(1);
+    expect($("#toast-region").textContent).toBe("Marked 1 openedUndo");
+    await Promise.resolve();
+    expect($("#toast-region").textContent).toBe("Can't save on this device. Your progress will be lost when you close this page.");
+    markOpened(1);
+    await Promise.resolve();
+    expect($("#toast-region").textContent).toBe("Marked 1 openedUndo");
+    expect($("#history-count").textContent).toBe("(2)");
   });
 });

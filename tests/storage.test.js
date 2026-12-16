@@ -34,7 +34,7 @@ describe("session persistence", () => {
       ui: { cardId: "big", findCardId: "big", count: "5", vault: "0", filename: "save.json", futurePreference: { enabled: true } }
     };
     expect(load()).toBeNull();
-    save(state);
+    expect(save(state)).toBe(true);
     expect(load()).toEqual(state);
     expect(load().live.big.seed).not.toBe(state.saved.big.initialSeed);
     localStorage.setItem("unrelated", "keep");
@@ -213,7 +213,7 @@ describe("session persistence", () => {
 
   it("tolerates a quota error and malformed in-memory state", () => {
     vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new DOMException("quota", "QuotaExceededError"); });
-    expect(() => save(session())).not.toThrow();
+    expect(save(session())).toBe(false);
     expect(() => save({ live: {} })).not.toThrow();
     expect(() => save({ live: null })).not.toThrow();
   });

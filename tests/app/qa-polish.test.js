@@ -113,6 +113,16 @@ describe("QA polish", () => {
     expect($("#out .error-box")).toBeNull();
   });
 
+  it("stays on the Boxes screen when a saved session reloads there", async () => {
+    history.replaceState(null, "", "#boxes");
+    const length = history.length;
+    await init(restored());
+    expect($("#workspace").dataset.screen).toBe("boxes");
+    expect(location.hash).toBe("#boxes");
+    expect(history.length).toBe(length);
+    history.replaceState(null, "", "#box");
+  });
+
   it("does not grow browser history when a saved session reloads", async () => {
     await init(restored());
     expect(location.hash).toBe("#box");

@@ -3,12 +3,13 @@ import { parseSavegame } from "../save/parse.js";
 import * as storage from "../storage.js";
 import { createDemoSave, DEMO_FILENAME } from "../ui/demo.js";
 import { renderError, el } from "../ui/render.js";
+import { showToast } from "../ui/components/toast.js";
 import { state, currentId } from "./state.js";
 import { $, $$, vaultValue } from "./dom.js";
 import { previewCount, refresh } from "./predict.js";
 import { invalidateXp } from "./xp-planner.js";
 import { invalidateFind, resetItemFilters, syncFindPanel } from "./find.js";
-import { showTab, enterBoxScreen } from "./navigation.js";
+import { showTab, enterBoxScreen, setScreen } from "./navigation.js";
 
 export const IMPORT_ERRORS = {
   noBoxes: "No boxes found in this save.",
@@ -28,12 +29,16 @@ function readSave(file) {
   });
 }
 
-export function persist() {
-  let count = "5";
-  let vault = "0";
-  try { count = String(previewCount()); } catch { /* keep a valid preference while an input is being edited */ }
-  try { vault = String(vaultValue()); } catch { /* keep a valid preference while an input is being edited */ }
-  storage.save({
+export const SAVE_FAILED = "Can't save on this device. Your progress will be lost when you close this page.";
+
+// The last valid preview settings, kept while a field holds an invalid edit.
+const kept = { count: "5", vault: "0" };
+let warned = false;
+// Set while taking another tab's tracker, so this tab doesn't echo it back.
+let adopting = false;
+
+function tracker() {
+  return {
     saved: state.saved,
     live: state.live,
     // Find targets survive a refresh too: the point is picking the route
@@ -41,8 +46,21 @@ export function persist() {
     targets: Object.fromEntries(
       [...state.targets].map(([id, set]) => [id, [...set]]).filter(([, list]) => list.length)
     ),
-    ui: { cardId: currentId(), count, vault, filename: state.filename, tab: state.activeTab }
+  };
+}
+
+export function persist() {
+  if (adopting) return;
+  try { kept.count = String(previewCount()); } catch { /* keep the last valid value while an input is being edited */ }
+  try { kept.vault = String(vaultValue()); } catch { /* keep the last valid value while an input is being edited */ }
+  const saved = storage.save({
+    ...tracker(),
+    ui: { cardId: currentId(), count: kept.count, vault: kept.vault, filename: state.filename, tab: state.activeTab }
   });
+  if (saved || warned) return;
+  warned = true;
+  // After the current action, so its own toast doesn't cover the warning.
+  queueMicrotask(() => showToast(SAVE_FAILED));
 }
 
 export function isDemo() {
@@ -134,10 +152,9 @@ function adoptSave(parsed, filename) {
   $("#current-chest-name").focus({ preventScroll: true });
 }
 
-function restore() {
-  const cached = storage.load();
-  if (!cached) return false;
-
+// Takes the stored tracker as this tab's own, keeping the selected box if
+// it still exists.
+function adoptStored(cached) {
   state.saved = cached.saved;
   state.live = cached.live;
   state.targets.clear();
@@ -145,19 +162,58 @@ function restore() {
     state.targets.set(id, new Set(list));
   }
   const ui = cached.ui ?? {};
-  state.cardId = ui.cardId && state.live[ui.cardId] ? ui.cardId : Object.keys(state.saved)[0];
+  if (!state.live[state.cardId]) state.cardId = ui.cardId && state.live[ui.cardId] ? ui.cardId : Object.keys(state.saved)[0];
   state.filename = ui.filename || "savegame";
+  enableControls();
+}
+
+function restore() {
+  const cached = storage.load();
+  if (!cached) return false;
+
+  adoptStored(cached);
+  const ui = cached.ui ?? {};
   if (ui.count) $("#count").value = ui.count;
   if (ui.vault) $("#vault").value = ui.vault;
-  enableControls();
   showTab(ui.tab);
   refresh();
   syncFindPanel();
-  enterBoxScreen();
+  // A reload on the phone's "Pick a box" screen stays there.
+  if (location.hash === "#boxes") setScreen("boxes");
+  else enterBoxScreen();
   return true;
 }
 
+/**
+ * Another tab saved: take its tracker, so this tab never writes its stale
+ * copy over the newer marks.
+ */
+function syncFromOtherTab(event) {
+  if (event.key !== storage.KEY) return;
+  const cached = storage.load();
+  // Removed there, or this tab has nothing loaded yet: a reload shows the
+  // same thing the other tab does.
+  if (!cached || !state.cardId) {
+    location.reload();
+    return;
+  }
+  const { saved, live, targets } = cached;
+  if (JSON.stringify({ saved, live, targets }) === JSON.stringify(tracker())) return;
+  invalidateXp();
+  invalidateFind();
+  adopting = true;
+  try {
+    adoptStored(cached);
+    showTab(state.activeTab);
+    refresh();
+    syncFindPanel();
+  } finally {
+    adopting = false;
+  }
+}
+
 export function initSession() {
+  window.addEventListener("storage", syncFromOtherTab);
   for (const id of ["#load-save", "#load-save-menu", "#welcome-load-save"]) {
     $(id).addEventListener("click", () => $("#save").click());
   }
