@@ -19,4 +19,8 @@ describe("settings sheet on narrow screens", () => {
     const phone = css.slice(css.indexOf("@media (max-width: 767px)"));
     expect(phone).toMatch(/\.setting-row--vault\s*\{[^}]*flex-direction:\s*column/);
   });
+
+  it("keeps the red invalid state on the key-drop field over its own border", () => {
+    expect(css).toMatch(/\.setting-row--vault \.stepper input\[aria-invalid="true"\][^{]*\{[^}]*border-color:\s*var\(--danger\)/);
+  });
 });

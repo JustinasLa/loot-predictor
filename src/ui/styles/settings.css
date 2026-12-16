@@ -20,7 +20,7 @@ label.setting-row { justify-content: space-between; }
 .setting-row--vault { padding-block: 8px; }
 .setting-row--vault .stepper { flex: none; }
 .setting-row--vault .stepper input { background: #fff; border-color: var(--ink-muted); width: 76px; }
-.setting-row [aria-invalid="true"] { border-color: var(--danger); background: var(--r-ultimate-tint); }
+.setting-row [aria-invalid="true"], .setting-row--vault .stepper input[aria-invalid="true"] { border-color: var(--danger); background: var(--r-ultimate-tint); }
 
 .setting-group { display: grid; gap: 10px; }
 .setting-row .btn { margin-bottom: 4px; }
