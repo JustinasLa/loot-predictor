@@ -59,6 +59,7 @@ describe("app icons and manifest", () => {
 describe("phone frame rules", () => {
   const mobile = read("src/ui/styles/mobile.css");
   const shell = read("src/ui/styles/shell.css");
+  const components = read("src/ui/styles/components.css");
 
   it("reserves room for the sticky action bar only while one is on screen", () => {
     // The Start screen buttons sit in the page flow: no bar room there.
@@ -79,5 +80,14 @@ describe("phone frame rules", () => {
     expect(shell).toMatch(/\.hud::after \{[^}]*background: #07090c;/);
     expect(shell).toContain("env(safe-area-inset-top");
     expect(read("src/ui/styles/base.css")).toMatch(/prefers-reduced-motion: reduce[\s\S]*animation: none !important[\s\S]*transition: none !important/);
+  });
+
+  it("keeps right-drawer sheets and their close buttons inside safe-area insets", () => {
+    expect(components).toContain("padding-top: max(20px, env(safe-area-inset-top));");
+    expect(components).toContain("padding-right: max(20px, env(safe-area-inset-right));");
+    expect(components).toContain("padding-bottom: calc(24px + env(safe-area-inset-bottom));");
+    expect(components).toContain("padding-left: max(20px, env(safe-area-inset-left));");
+    expect(components).toContain("right: max(20px, env(safe-area-inset-right));");
+    expect(components).toContain("top: max(20px, env(safe-area-inset-top));");
   });
 });
