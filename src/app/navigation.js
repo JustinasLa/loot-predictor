@@ -7,6 +7,7 @@ import { refresh } from "./predict.js";
 import { persist } from "./session.js";
 import { invalidateXp } from "./xp-planner.js";
 import { invalidateFind, resetItemFilters, syncFindPanel } from "./find.js";
+import { dismissToast } from "../ui/components/toast.js";
 
 export const TABS = ["predict", "find", "xp"];
 
@@ -97,6 +98,7 @@ function goToBoxes() {
 
 export function selectChest(id) {
   if (state.cardId !== id) {
+    dismissToast();
     invalidateXp();
     invalidateFind();
     resetItemFilters();

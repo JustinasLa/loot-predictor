@@ -41,6 +41,7 @@ export function openChest(times) {
  * (another mark, a seed edit, a reset) has moved it on since.
  */
 export function undoOpen(cardId, boxState, before, after) {
+  if (currentId() !== cardId) return false;
   if (state.live[cardId] !== boxState || boxState.seed !== after) return false;
   invalidateChest(cardId);
   Object.assign(boxState, before);
