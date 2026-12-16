@@ -83,7 +83,11 @@
   color: #fff; background: var(--ink); white-space: nowrap;
 }
 .badge--level { background: #1a1f26; }
-.badge--opened { background: var(--primary); box-shadow: 0 2px 0 var(--primary-lip); }
+.badge--opened {
+  background: #156a9f; color: #fff; box-shadow: 0 2px 0 var(--primary-lip);
+  -webkit-text-stroke: 4px var(--primary-lip); paint-order: stroke fill;
+  text-shadow: 0 2px 0 var(--primary-lip);
+}
 .badge--gold { background: var(--gold); color: var(--gold-ink); box-shadow: 0 2px 0 var(--gold-lip); }
 .badge--yours { font-size: 14px; padding: 4px 9px; border: 2px solid var(--gold-lip); }
 

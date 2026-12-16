@@ -73,8 +73,9 @@
 .save-step-pic--lock { color: var(--go-lip); }
 
 .app-footer {
-  text-align: center; color: #fff; font-size: var(--t-label); font-weight: 700;
-  text-shadow: 0 1px 0 rgb(0 0 0 / .35), 0 0 6px rgb(0 40 110 / .45);
+  display: table; margin: 0 auto; text-align: center;
+  color: var(--hud-ink); background: var(--hud); font-size: var(--t-label); font-weight: 700;
+  padding: 6px 14px; border-radius: var(--radius-pill);
 }
 
 /* Phone: the panel fills the screen and the buttons sit inside it, near the
