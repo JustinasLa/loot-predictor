@@ -8,7 +8,7 @@ import { $, $$, vaultValue } from "./dom.js";
 import { previewCount, refresh } from "./predict.js";
 import { invalidateXp } from "./xp-planner.js";
 import { invalidateFind, resetItemFilters, syncFindPanel } from "./find.js";
-import { showTab, enterBoxScreen } from "./navigation.js";
+import { showTab, enterBoxScreen, setScreen } from "./navigation.js";
 
 export const IMPORT_ERRORS = {
   noBoxes: "No boxes found in this save.",
@@ -153,7 +153,8 @@ function restore() {
   showTab(ui.tab);
   refresh();
   syncFindPanel();
-  enterBoxScreen();
+  if (location.hash === "#boxes") setScreen("boxes");
+  else enterBoxScreen();
   return true;
 }
 
