@@ -4,6 +4,7 @@
 import { el, countLabel } from "./dom.js";
 import { openingCard } from "./opening-card.js";
 import { itemSprites } from "./item-picker.js";
+import { getItemPresentation } from "../presentation.js";
 
 let toggleGroups = 0;
 
@@ -94,7 +95,9 @@ export function renderFindResult(container, result, targets, onOpen, cardId) {
     const opens = result.missing ? result.opens : result.maxDepth;
     const missing = (result.missing ?? [...byName.keys()]).map((name) => byName.get(name) ?? asItem(name));
     const miss = banner("find-miss", `Not in the next ${opens.toLocaleString()} ${opens === 1 ? "open" : "opens"}.`, "alert");
-    miss.append(itemSprites(missing));
+    // The sprites are silent: name the missing items for screen readers.
+    const names = missing.map((item) => getItemPresentation(item).name).join(", ");
+    miss.append(el("p", "sr-only", `Missing: ${names}.`), itemSprites(missing));
     container.append(miss);
     return "missing";
   }
