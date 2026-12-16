@@ -68,10 +68,7 @@ export function initMarking() {
     button.addEventListener("click", () => markFromSettings(() => openChest(Number(button.dataset.open))));
   }
   $("#open-custom-go").addEventListener("click", () => {
-    markFromSettings(() => {
-      const times = numberField("#open-custom", positiveInteger);
-      // Each open is three-plus draws; keep the click from locking up the tab.
-      openChest(Math.min(times, 10000));
-    });
+    // The field's max (10000) keeps one click from locking up the tab.
+    markFromSettings(() => openChest(numberField("#open-custom", positiveInteger)));
   });
 }

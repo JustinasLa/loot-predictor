@@ -9,6 +9,7 @@ describe("shared input validation", () => {
     expect(validateInteger(Number.MAX_SAFE_INTEGER)).toBe(Number.MAX_SAFE_INTEGER);
     expect(validateInteger(3, "openings", 1, 3)).toBe(3);
     expect(validateInteger(5, "custom", 1)).toBe(5);
+    expect(() => validateInteger(0, "Keys I have", 1)).toThrow(/^Keys I have must be an integer of at least 1$/);
     expect(() => validateInteger(0, "openings", 1, 3)).toThrow("openings must be an integer from 1 to 3");
     expect(() => validateInteger(4, "openings", 1, 3)).toThrow("openings");
   });

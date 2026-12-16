@@ -129,12 +129,16 @@ describe("marking openings", () => {
     dispatch('.open-btn[data-open="10"]');
     expect(stored().live.big.opened).toBe(15);
     input("#count", 0);
-    expect($("#out").textContent).toContain("preview count must be an integer");
+    expect($("#out").textContent).toContain("Boxes to show must be an integer from 1 to 200");
   });
 
-  it("caps a custom opening batch at 10000", async () => {
+  it("rejects a custom batch over the field's max instead of clamping it", async () => {
     await init(restored({ ui: { cardId: "egg_Rare", count: "1" } }));
-    input("#open-custom", 10001);
+    input("#open-custom", 50000);
+    dispatch("#open-custom-go");
+    expect(stored().live.egg_Rare.opened).toBe(0);
+    expect($("#out").textContent).toContain("How many? must be an integer from 1 to 10000");
+    input("#open-custom", 10000);
     dispatch("#open-custom-go");
     expect(stored().live.egg_Rare.opened).toBe(10000);
     expect(stored().live.egg_Rare.history).toHaveLength(100);

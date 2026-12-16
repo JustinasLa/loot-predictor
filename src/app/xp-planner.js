@@ -111,7 +111,8 @@ function syncXpEstimate() {
     seconds < 3 ? ""
       : seconds < 60 ? `Takes about ${Math.round(seconds)} seconds`
       : seconds < 3600 ? `Takes about ${Math.round(seconds / 60)} minutes`
-      : `Takes about ${(seconds / 3600).toFixed(1)} hours`;
+      : seconds < 86400 ? `Takes about ${(seconds / 3600).toFixed(1)} hours`
+      : "Far too long. Try fewer keys or a lower top level.";
   label.textContent = cost;
   label.dataset.heavy = seconds > 20 ? "yes" : "no";
 }
