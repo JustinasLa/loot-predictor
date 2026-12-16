@@ -11,6 +11,7 @@ import { initFind } from "./app/find.js";
 import { initXpPlanner } from "./app/xp-planner.js";
 import { initSettings } from "./app/settings.js";
 import { initHelp } from "./app/help.js";
+import { registerServiceWorker } from "./register-sw.js";
 
 mountShell(document.getElementById("app-root"));
 initChrome();
@@ -24,3 +25,4 @@ initXpPlanner();
 initSettings();
 initHelp();
 startSession();
+registerServiceWorker();
