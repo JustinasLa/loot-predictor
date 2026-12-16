@@ -5,7 +5,8 @@ import { simulateAdventureChestOpening } from "../loot/simulate.js";
 import { getItemXp } from "../loot/xp.js";
 import { validateLevel, validateVaultPercentage } from "../validation.js";
 import { renderXpPath, renderError, boxArt, el } from "../ui/render.js";
-import { getItemPresentation } from "../ui/presentation.js";
+import { getItemPresentation, getChestPresentation } from "../ui/presentation.js";
+import { showToast } from "../ui/components/toast.js";
 import { state, currentId, currentState, isAdventure } from "./state.js";
 import { $, numberField, positiveInteger, vaultValue, reveal } from "./dom.js";
 import { contextMatches, invalidateChest, replayRoute, commitOpenings, syncSearchControls, SETTINGS_CHANGED } from "./routes.js";
@@ -154,12 +155,37 @@ function openXpRoute(view, steps) {
       throw new Error(SETTINGS_CHANGED);
     }
     const openings = replayRoute(view, steps);
+    const boxState = view.state;
+    const before = { seed: boxState.seed, opened: boxState.opened, history: boxState.history.slice() };
+    const doneBefore = view.done;
     invalidateChest(view.cardId, true);
-    commitOpenings(view.state, openings);
+    commitOpenings(boxState, openings);
+    const after = boxState.seed;
     view.done += steps.length;
-    view.seed = view.state.seed;
+    view.seed = boxState.seed;
     refresh();
     drawXpPath();
+    showToast(`Marked ${steps.length} opened`, document, {
+      art: getChestPresentation(view.cardId).image,
+      action: {
+        label: "Undo",
+        onClick: () => {
+          if (state.live[view.cardId] !== boxState || boxState.seed !== after) return false;
+          invalidateChest(view.cardId, true);
+          Object.assign(boxState, { seed: before.seed, opened: before.opened, history: before.history });
+          if (state.xpView === view) {
+            view.done = doneBefore;
+            view.seed = before.seed;
+            refresh();
+            drawXpPath();
+          } else {
+            refresh();
+          }
+          showToast("Undone.");
+          return true;
+        },
+      },
+    });
   } catch (err) {
     invalidateXp();
     renderError($("#xp-out"), err.message);
