@@ -41,7 +41,10 @@ export function openChest(times) {
  * (another mark, a seed edit, a reset) has moved it on since.
  */
 export function undoOpen(cardId, boxState, before, after) {
-  if (state.live[cardId] !== boxState || boxState.seed !== after) return false;
+  if (state.live[cardId] !== boxState || boxState.seed !== after) {
+    showToast("Can't undo: this box changed since.");
+    return false;
+  }
   invalidateChest(cardId);
   Object.assign(boxState, before);
   refresh();
