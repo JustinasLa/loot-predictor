@@ -70,8 +70,8 @@ export function initMarking() {
   $("#open-custom-go").addEventListener("click", () => {
     markFromSettings(() => {
       const times = numberField("#open-custom", positiveInteger);
-      // Each open is three-plus draws; keep the click from locking up the tab.
-      openChest(Math.min(times, 10000));
+      // Each open is three-plus draws; numberField rejects counts above the field's max.
+      openChest(times);
     });
   });
 }
