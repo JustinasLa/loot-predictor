@@ -68,6 +68,8 @@ export function initSettings() {
   });
 
   $("#show-details").addEventListener("change", (event) => {
-    document.body.dataset.details = event.target.checked ? "on" : "off";
+    const show = event.target.checked;
+    document.body.dataset.details = show ? "on" : "off";
+    for (const details of document.querySelectorAll(".prediction-details")) details.hidden = !show;
   });
 }

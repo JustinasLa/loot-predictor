@@ -24,6 +24,7 @@ describe("opening-card renderer", () => {
     renderResults(container, "big", [opening(1, { seed: 0, nextSeed: 0, keyRoll: 0 })]);
     const details = container.querySelector("details");
     expect(details.open).toBe(false);
+    expect(details.hidden).toBe(true);
     expect(details.querySelector("summary").textContent).toBe("Prediction details");
     expect(details.textContent).toContain("Seed 0 · Next seed 0 · Key roll 0");
     expect(container.querySelector(".open-head .seed-text")).toBeNull();
