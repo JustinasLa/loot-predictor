@@ -1,5 +1,6 @@
-import { simulateAdventureChestOpening, predictChain } from "../loot/simulate.js";
+import { prepareAdventureChestSamples, simulateAdventureChestOpening, predictChain } from "../loot/simulate.js";
 import { splitCardId } from "../loot/items.js";
+import { ADVENTURE_LOOT_RATES } from "../loot/tables.js";
 import {
   validateCardId, validateInteger, validateLevel, validateSeed, validateVaultPercentage
 } from "../validation.js";
@@ -130,6 +131,7 @@ function* searchAdventure({
 
   const queue = [{ seed: startSeed, path: [], cost: 0, foundItems: new Set() }];
   let head = 0;
+  const maxItems = Math.max(...ADVENTURE_LOOT_RATES.slice(0, maxLevel).map((level) => level.items));
   // Retain every nondominated (depth, cost) arrival to a seed and collected
   // set. A shorter paid arrival preserves depth; a longer refunded arrival
   // can still provide the cheapest completion.
@@ -147,9 +149,14 @@ function* searchAdventure({
     queue[head++] = null; // Release expanded paths without shifting the queue.
     if (cost >= minCostFound || path.length >= maxDepth) continue;
 
+    let prepared = false;
     for (let level = 1; level <= maxLevel; level++) {
       if (shouldStop()) { stopped = true; break search; }
       if (nodesVisited >= maxNodes) { truncated = true; break search; }
+      if (!prepared) {
+        prepareAdventureChestSamples(seed, maxItems);
+        prepared = true;
+      }
       const result = simulateAdventureChestOpening(seed, level, eventType, vaultPercentage, cardId);
       nodesVisited++;
       const newFound = new Set(foundItems);

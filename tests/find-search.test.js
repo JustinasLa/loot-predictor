@@ -2,7 +2,9 @@ import { describe, expect, it, vi } from "vitest";
 import {
   findAllPaths, findAllPathsAsync, findItemLinear, findItemLinearAsync
 } from "../src/solver/find-items.js";
-import { simulateAdventureChestOpening } from "../src/loot/simulate.js";
+import {
+  drawAdventureSamples, simulateAdventureChestFromSamples, simulateAdventureChestOpening
+} from "../src/loot/simulate.js";
 
 const options = { startSeed: 10, cardId: "adventure_Zeus", maxLevel: 100, maxDepth: 1 };
 
@@ -28,6 +30,21 @@ function enumerate({ startSeed, cardId, maxLevel, maxDepth, vaultPercentage, tar
 }
 
 describe("real adventure search regressions", () => {
+  it("shares one draw sequence across every adventure level", () => {
+    for (const seed of [42, -17, 169529615]) {
+      for (const eventType of ["Zeus", "Pirate"]) {
+        for (const vaultPercentage of [0, 50, 100]) {
+          const samples = drawAdventureSamples(seed, 5);
+          expect(drawAdventureSamples(seed, 1)).toEqual(samples.slice(0, 4));
+          for (let level = 1; level <= 100; level++) {
+            expect(simulateAdventureChestFromSamples(samples, level, eventType, vaultPercentage))
+              .toEqual(simulateAdventureChestOpening(seed, level, eventType, vaultPercentage));
+          }
+        }
+      }
+    }
+  });
+
   it("finds a target available only at an intermediate level", () => {
     const result = findAllPaths({ ...options, targets: ["Ring_Plastic"] });
     expect(result).toMatchObject({ found: true, complete: true });
