@@ -10,7 +10,7 @@ vi.mock("../../src/solver/find-items.js", async (importOriginal) => {
   return { ...actual, findAllPathsAsync: vi.fn(actual.findAllPathsAsync), findItemLinearAsync: vi.fn(actual.findItemLinearAsync) };
 });
 
-import { $, stored, dispatch, init, restored, setupApp } from "../helpers/app-harness.js";
+import { $, KEY, stored, dispatch, input, init, restored, setupApp } from "../helpers/app-harness.js";
 import { DEMO_FILENAME } from "../../src/ui/demo.js";
 
 setupApp();
@@ -34,6 +34,21 @@ describe("session restore", () => {
     await init(restored({ ui }));
     expect($("#current-chest-name").textContent).toBe("Big Box");
     expect($("#user-filename").textContent).toBe("savegame");
+  });
+
+  it("adopts changes from another tab and does not overwrite them", async () => {
+    await init(restored());
+    const remote = restored();
+    remote.live.big.seed = 12345;
+    remote.ui = { cardId: "big", count: "7", vault: "0", tab: "predict", filename: "savegame" };
+    const serialized = JSON.stringify(remote);
+    localStorage.setItem(KEY, serialized);
+    window.dispatchEvent(new StorageEvent("storage", { key: KEY, newValue: serialized }));
+    expect($("#seed").value).toBe("12345");
+    expect($("#count").value).toBe("7");
+    input("#count", 8);
+    expect(stored().live.big.seed).toBe(12345);
+    expect(stored().ui.count).toBe("8");
   });
 
   it("restores the demo label, the active tool and the box screen", async () => {

@@ -5,7 +5,8 @@
 import { CHEST_ID_MAP, EGG_RARITY_MAP } from "./loot/tables.js";
 import { getAvailableItemsForChest } from "./loot/items.js";
 
-const KEY = "loot-predictor:v1";
+export const STORAGE_KEY = "loot-predictor:v1";
+const KEY = STORAGE_KEY;
 
 // History is only for display, so cap it rather than risk the quota.
 export const MAX_HISTORY = 100;
