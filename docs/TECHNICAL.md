@@ -59,7 +59,10 @@ reports alongside it. CI runs the same coverage check before building.
 
 ## CLI
 
-    node tools/predict.mjs <savegame.json> [cardId] [count]
+    node tools/predict.mjs <savegame.json> [cardId] [count] [--vault <0-100>] [--level <1-100>] [--json]
+
+`count` defaults to 5 (at most 10,000). `-h` or `--help` prints usage, the
+supported chest IDs and an example; any other unknown option is rejected.
 
 With no `cardId`, it lists every chest and egg in the save:
 
@@ -101,6 +104,15 @@ vault percentage is high enough for a key to drop:
         Equipment: Ring_Onion (Rare)
         [keyRoll 14]
         -> nextSeed 1814281912
+
+Adventure-only options: `--vault <0-100>` sets the vault percentage, so key
+drops show up as `Zeus Vault Key` / `Pirate Vault Key` items (default 0), and
+`--level <1-100>` previews a replay level other than the save's unlocked level.
+
+`--json` prints the `predictChain` result (or, with no `cardId`, the parsed
+chest states) as JSON for scripting:
+
+    $ node tools/predict.mjs savegame.json adventure_Zeus 3 --vault 20 --level 39 --json
 
 ## Library use
 
