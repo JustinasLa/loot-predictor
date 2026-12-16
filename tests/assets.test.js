@@ -99,6 +99,13 @@ describe("bundled game artwork", () => {
     }
   });
 
+  it("keeps the shipped item art under 1 MB", () => {
+    const total = readdirSync(artDirectory)
+      .filter((name) => name.endsWith(".webp"))
+      .reduce((sum, file) => sum + readFileSync(new URL(file, artDirectory)).length, 0);
+    expect(total).toBeLessThan(1_000_000);
+  });
+
   it.each([
     ["/", "/assets/items/"],
     ["/loot-predictor/", "/loot-predictor/assets/items/"],
