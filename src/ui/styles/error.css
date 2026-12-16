@@ -20,5 +20,6 @@
   color: #fff; font: 800 18px/1 var(--font-ui);
 }
 .error-lead { color: var(--ink); font-weight: 800; }
-.error-reason { color: var(--ink-muted); font-weight: 600; font-size: var(--t-label); }
+/* --ink, not --ink-muted: muted is only 4.41:1 on the tint. Size and weight set it apart. */
+.error-reason { color: var(--ink); font-weight: 600; font-size: var(--t-label); }
 #out > .error-box, #find-out > .error-box, #xp-out > .error-box { grid-column: 1 / -1; }
