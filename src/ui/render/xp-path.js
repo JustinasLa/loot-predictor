@@ -1,11 +1,9 @@
 // XP planner results: a big +XP banner (with its chips inside) and one step
 // card per planned opening: NEXT or #N, a "Lv 12" badge and its XP pill.
 import { getItemPresentation } from "../presentation.js";
-import { el, countLabel, artwork } from "./dom.js";
+import { el, countLabel, artwork, formatNumber } from "./dom.js";
 import { openingCard } from "./opening-card.js";
 import { boxArt } from "./chest-list.js";
-
-const number = (value) => value.toLocaleString("en-US");
 
 function emptyState(cardId, text) {
   const empty = el("div", "empty xp-empty");
@@ -21,15 +19,15 @@ function banner(xp, baseline) {
   const always = baseline.level != null ? `always opening at Lv ${baseline.level}` : "always opening at your top level";
   const box = el("div", `xp-summary banner ${sign === "up" ? "banner--go" : "xp-summary--flat"}`);
   const headline = el("p", sign === "up" ? "xp-delta display-text" : "xp-delta",
-    sign === "up" ? `+${number(delta)} XP`
-      : sign === "down" ? `${number(-delta)} XP less` : "Same XP");
+    sign === "up" ? `+${formatNumber(delta)} XP`
+      : sign === "down" ? `${formatNumber(-delta)} XP less` : "Same XP");
   headline.dataset.sign = sign;
   box.append(headline);
   const versus = el("p", "xp-versus",
     sign === "up" ? `More XP than ${always}` : sign === "down" ? `Than ${always}` : `As ${always}`);
   // The exact comparison stays one hover away; key refunds can make it
   // shorter or longer than the plan.
-  versus.title = `${number(baseline.xp)} XP in ${countLabel(baseline.opens, "opening")}`;
+  versus.title = `${formatNumber(baseline.xp)} XP in ${countLabel(baseline.opens, "opening")}`;
   box.append(versus);
   return box;
 }

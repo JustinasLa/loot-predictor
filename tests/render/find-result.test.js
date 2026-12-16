@@ -29,7 +29,7 @@ describe("find-result renderer", () => {
     renderFindResult(container, { found: false, opens: 1, missing: ["Tool_LaserGun"] }, []);
     expect(container.querySelector(".find-banner-text").textContent).toBe("Not in the next 1 open.");
     renderFindResult(container, { found: false, opens: 12345, missing: ["A"] }, []);
-    expect(container.querySelector(".find-banner-text").textContent).toBe(`Not in the next ${(12345).toLocaleString()} opens.`);
+    expect(container.querySelector(".find-banner-text").textContent).toBe("Not in the next 12,345 opens.");
   });
 
   it.each([

@@ -4,7 +4,7 @@ import { DOMINANT_ADVENTURE_LEVELS } from "../loot/tables.js";
 import { simulateAdventureChestOpening } from "../loot/simulate.js";
 import { getItemXp } from "../loot/xp.js";
 import { validateLevel, validateVaultPercentage } from "../validation.js";
-import { renderXpPath, renderError, boxArt, el } from "../ui/render.js";
+import { renderXpPath, renderError, boxArt, el, formatNumber } from "../ui/render.js";
 import { getItemPresentation } from "../ui/presentation.js";
 import { state, currentId, currentState, isAdventure } from "./state.js";
 import { $, numberField, positiveInteger, vaultValue, reveal } from "./dom.js";
@@ -112,7 +112,7 @@ function syncXpEstimate() {
     seconds < 3 ? ""
       : seconds < 60 ? `Takes about ${Math.round(seconds)} seconds`
       : seconds < 3600 ? `Takes about ${Math.round(seconds / 60)} minutes`
-      : seconds < 86400 ? `Takes about ${(seconds / 3600).toFixed(1)} hours`
+      : seconds < 86400 ? `Takes about ${formatNumber(seconds / 3600, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} hours`
       : "Far too long. Try fewer keys or a lower top level.";
   label.textContent = cost;
   label.dataset.heavy = seconds > 20 ? "yes" : "no";

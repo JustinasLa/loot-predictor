@@ -96,7 +96,7 @@ describe("item hunt UI", () => {
     input("#find-maxlevel", "");
     findModule.findAllPathsAsync.mockReturnValueOnce({ found: false, maxDepth: 10 });
     dispatch("#find-run");
-    await vi.waitFor(() => expect($("#find-out").textContent).toBe("Not in the next 10 opens."));
+    await vi.waitFor(() => expect($("#find-out").textContent).toBe("Not in the next 10 opens.Missing: Bronze Ring."));
     expect(findModule.findAllPathsAsync).toHaveBeenCalledWith(expect.objectContaining({ maxLevel: 1 }));
   });
 
@@ -210,13 +210,13 @@ describe("item hunt UI", () => {
     findModule.findAllPathsAsync.mockResolvedValueOnce({ found: false, maxDepth: 30, nodesVisited: 5, complete: true });
     dispatch("#find-run");
     await vi.waitFor(() => expect($("#find-out [role=alert]")).not.toBeNull());
-    expect($("#find-out").textContent).toBe("Not in the next 30 opens.");
+    expect($("#find-out").textContent).toBe("Not in the next 30 opens.Missing: Bronze Ring.");
     expect($("#find-out button")).toBeNull();
     expect($$("#find-actions button").map((button) => button.textContent)).toEqual(["Look further", "Pick fewer items"]);
     findModule.findAllPathsAsync.mockResolvedValueOnce({ found: false, maxDepth: 40, nodesVisited: 5, complete: true });
     $("#find-actions button").click();
     expect($("#find-maxdepth").value).toBe("40");
-    await vi.waitFor(() => expect($("#find-out").textContent).toBe("Not in the next 40 opens."));
+    await vi.waitFor(() => expect($("#find-out").textContent).toBe("Not in the next 40 opens.Missing: Bronze Ring."));
     expect(findModule.findAllPathsAsync).toHaveBeenLastCalledWith(expect.objectContaining({ maxDepth: 40 }));
     expect($$("#find-actions button").map((button) => button.textContent)).toEqual(["Pick fewer items"]);
     $("#find-actions button").click();
@@ -230,7 +230,7 @@ describe("item hunt UI", () => {
     findModule.findItemLinearAsync.mockResolvedValueOnce({ found: false, opens: 10000, missing: ["Pet_GoldenRetriever"], nodesVisited: 10000, complete: true });
     dispatch("#find-run");
     await vi.waitFor(() => expect($("#find-out [role=alert]")).not.toBeNull());
-    expect($("#find-out .find-banner-text").textContent).toBe(`Not in the next ${(10000).toLocaleString()} opens.`);
+    expect($("#find-out .find-banner-text").textContent).toBe("Not in the next 10,000 opens.");
     expect($$("#find-actions button").map((button) => button.textContent)).toEqual(["Pick fewer items"]);
     findModule.findItemLinearAsync.mockResolvedValueOnce({ found: false, opens: 9, missing: ["Pet_GoldenRetriever"], nodesVisited: 9, truncated: true, complete: false });
     dispatch("#find-run");
