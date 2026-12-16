@@ -19,30 +19,39 @@ export function determinePrizeType(roll, table) {
   return table[table.length - 1].result;
 }
 
-export function getSpecificItem(rng, prize, eventType = null) {
-  let itemName = "N/A", itemRoll = -1, baseName = "", actualRarity = prize.rarity;
+function poolNameFor(prize, eventType) {
+  let poolName = prize.rarity;
+  if (prize.type === "Pet Egg") poolName += "Egg";
+  if (eventType === "Zeus" || eventType === "Pirate") {
+    poolName += "_" + eventType;
+  } else if (prize.rarity === "Ultimate" && eventType && eventType != "pet_box") {
+    poolName += "_" + eventType;
+  }
+  return poolName;
+}
+
+function specificItem(prize, itemRoll, eventType) {
+  let itemName = "N/A", baseName = "", actualRarity = prize.rarity;
 
   if (prize.type === "Pet Food") {
-    itemRoll = rng.range(6, 15);
     itemName = `${itemRoll} Pet Food`;
     baseName = "PetFood";
     actualRarity = "Common";
   } else {
-    let poolName = prize.rarity;
-    if (prize.type === "Pet Egg") poolName += "Egg";
-    if (eventType === "Zeus" || eventType === "Pirate") {
-      poolName += "_" + eventType;
-    } else if (prize.rarity === "Ultimate" && eventType && eventType != "pet_box") {
-      poolName += "_" + eventType;
-    }
+    const poolName = poolNameFor(prize, eventType);
     const pool = ITEM_POOLS[poolName] || [];
-
-    itemRoll = eventType == "pet_box" ? 0 : rng.range(0, pool.length);
     baseName = pool[itemRoll] || `${poolName}_NotFound`;
     itemName = `${prize.type}: ${baseName} (${prize.rarity})`;
   }
 
   return { itemName, itemRoll, baseName, rarity: actualRarity };
+}
+
+export function getSpecificItem(rng, prize, eventType = null) {
+  if (prize.type === "Pet Food") return specificItem(prize, rng.range(6, 15), eventType);
+  if (eventType == "pet_box") return specificItem(prize, 0, eventType);
+  const pool = ITEM_POOLS[poolNameFor(prize, eventType)] || [];
+  return specificItem(prize, rng.range(0, pool.length), eventType);
 }
 
 export function simulateChestOpening(seed, config, eventType = null) {
@@ -84,15 +93,7 @@ export function simulateEggOpening(seed, rarity) {
   };
 }
 
-export function simulateAdventureChestOpening(seed, level, eventType, vaultPercentage = 0) {
-  validateLevel(level);
-  validateCardId(`adventure_${eventType}`);
-  validateVaultPercentage(vaultPercentage);
-  const rng = new UnityRandom(seed);
-  const items = [];
-
-  const levelData = ADVENTURE_LOOT_RATES[level - 1];
-
+function adventureTable(levelData) {
   const table = [];
   let totalWeight = 0;
   for (const [rarity, rate] of Object.entries(levelData.rates)) {
@@ -100,16 +101,71 @@ export function simulateAdventureChestOpening(seed, level, eventType, vaultPerce
     table.push({ result: { type: "Equipment", rarity }, weight });
     totalWeight += weight;
   }
+  return { table, totalWeight };
+}
+
+// One adventure chest consumes two samples per prize (type and item rolls),
+// then one for the vault key and one for the next seed. Levels with the same
+// prize count consume the same draws, so a seed's samples can be shared by all
+// of them instead of re-initializing UnityRandom for every level.
+export function drawAdventureSamples(seed, items) {
+  validateInteger(items, "items", 1);
+  const rng = new UnityRandom(seed);
+  const samples = new Array(items * 2 + 2);
+  for (let i = 0; i < samples.length; i++) samples[i] = rng.sample();
+  return samples;
+}
+
+const adventureSampleCache = new Map();
+
+function cacheAdventureSamples(seed, samples) {
+  adventureSampleCache.delete(seed);
+  adventureSampleCache.set(seed, samples);
+  if (adventureSampleCache.size > 8) {
+    adventureSampleCache.delete(adventureSampleCache.keys().next().value);
+  }
+}
+
+// Pre-draw the samples a seed's adventure levels need, so calls for each level
+// of the same opening can reuse them instead of initializing UnityRandom again.
+export function prepareAdventureChestSamples(seed, items) {
+  validateInteger(items, "items", 1);
+  const cached = adventureSampleCache.get(seed);
+  if (cached && cached.length >= items * 2 + 2) {
+    cacheAdventureSamples(seed, cached);
+    return cached;
+  }
+  const samples = drawAdventureSamples(seed, items);
+  cacheAdventureSamples(seed, samples);
+  return samples;
+}
+
+function adventureChestFromSamples(samples, level, eventType, vaultPercentage) {
+  const levelData = ADVENTURE_LOOT_RATES[level - 1];
+  const { table, totalWeight } = adventureTable(levelData);
+  const needed = levelData.items * 2 + 2;
+  if (samples.length < needed) throw new RangeError(`adventure samples must have at least ${needed} entries`);
+  let cursor = 0;
+  const nextSample = () => samples[cursor++];
+  const range = (min, max) => min + Math.floor(nextSample() * (max - min));
+  const items = [];
 
   for (let i = 0; i < levelData.items; i++) {
-    const typeRoll = rng.range(0, totalWeight);
+    const typeRoll = range(0, totalWeight);
     const prize = determinePrizeType(typeRoll, table);
-    const { itemName, itemRoll, baseName, rarity } = getSpecificItem(rng, prize, eventType);
-    items.push({ name: itemName, typeRoll, itemRoll, baseName, rarity, level });
+    let itemRoll;
+    if (prize.type === "Pet Food") itemRoll = range(6, 15);
+    else if (eventType == "pet_box") itemRoll = 0;
+    else {
+      const pool = ITEM_POOLS[poolNameFor(prize, eventType)] || [];
+      itemRoll = range(0, pool.length);
+    }
+    const item = specificItem(prize, itemRoll, eventType);
+    items.push({ name: item.itemName, typeRoll, itemRoll, baseName: item.baseName, rarity: item.rarity, level });
   }
 
   // The key roll is always consumed, regardless of vault percentage.
-  const keyRoll = rng.range(0, 100);
+  const keyRoll = range(0, 100);
   if (keyRoll < vaultPercentage) {
     items.push({
       name: `${eventType} Vault Key`,
@@ -118,7 +174,27 @@ export function simulateAdventureChestOpening(seed, level, eventType, vaultPerce
     });
   }
 
-  return { items, nextSeed: rng.range(0, 2147483648), keyRoll, keyDropsAt: keyRoll + 1 };
+  return { items, nextSeed: range(0, 2147483648), keyRoll, keyDropsAt: keyRoll + 1 };
+}
+
+export function simulateAdventureChestFromSamples(samples, level, eventType, vaultPercentage = 0) {
+  validateLevel(level);
+  validateCardId(`adventure_${eventType}`);
+  validateVaultPercentage(vaultPercentage);
+  return adventureChestFromSamples(samples, level, eventType, vaultPercentage);
+}
+
+export function simulateAdventureChestOpening(seed, level, eventType, vaultPercentage = 0) {
+  validateLevel(level);
+  validateCardId(`adventure_${eventType}`);
+  validateVaultPercentage(vaultPercentage);
+  const levelData = ADVENTURE_LOOT_RATES[level - 1];
+  const needed = levelData.items * 2 + 2;
+  const cached = adventureSampleCache.get(seed);
+  const samples = cached && cached.length >= needed
+    ? cached
+    : drawAdventureSamples(seed, levelData.items);
+  return adventureChestFromSamples(samples, level, eventType, vaultPercentage);
 }
 
 // Walk one chest forward `count` times, chaining seed -> nextSeed.
