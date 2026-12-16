@@ -110,8 +110,10 @@ export function save(state) {
       ])
     );
     localStorage.setItem(KEY, JSON.stringify({ ...state, live }));
+    return true;
   } catch {
     // Out of quota or storage disabled — predictions still work in memory.
+    return false;
   }
 }
 

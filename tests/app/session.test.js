@@ -10,7 +10,7 @@ vi.mock("../../src/solver/find-items.js", async (importOriginal) => {
   return { ...actual, findAllPathsAsync: vi.fn(actual.findAllPathsAsync), findItemLinearAsync: vi.fn(actual.findItemLinearAsync) };
 });
 
-import { $, stored, dispatch, init, restored, setupApp } from "../helpers/app-harness.js";
+import { $, stored, dispatch, markOpened, init, restored, setupApp } from "../helpers/app-harness.js";
 import { DEMO_FILENAME } from "../../src/ui/demo.js";
 
 setupApp();
@@ -56,6 +56,24 @@ describe("session restore", () => {
     expect($("#welcome-screen").classList.contains("is-hidden")).toBe(false);
     expect($("#user-panel-loggedin").classList.contains("is-hidden")).toBe(true);
     expect($("#session-label").classList.contains("is-hidden")).toBe(true);
+  });
+
+  it("warns once when progress cannot be saved and keeps working in memory", async () => {
+    await init(restored());
+    const setItem = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new DOMException("quota", "QuotaExceededError");
+    });
+    try {
+      markOpened(1);
+      expect($("#workspace-status").textContent).toBe("Can't save on this device. Your progress will be lost when you close this page.");
+      expect($("#open-status").textContent).toBe("1 opened so far.");
+      expect(stored().live.big.opened).toBe(0);
+      markOpened(1);
+      expect($("#open-status").textContent).toBe("2 opened so far.");
+      expect($("#workspace-status").textContent.match(/Can't save on this device/g)).toHaveLength(1);
+    } finally {
+      setItem.mockRestore();
+    }
   });
 
   it("initializes guest controls and ignores an empty file selection", async () => {
