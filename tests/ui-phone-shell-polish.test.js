@@ -80,4 +80,12 @@ describe("phone frame rules", () => {
     expect(shell).toContain("env(safe-area-inset-top");
     expect(read("src/ui/styles/base.css")).toMatch(/prefers-reduced-motion: reduce[\s\S]*animation: none !important[\s\S]*transition: none !important/);
   });
+
+  it("keeps the wide-screen sheet drawer clear of notches and the home indicator", () => {
+    const drawer = read("src/ui/styles/components.css").match(/\/\* ---------- 3\.7 Sheets[\s\S]*?@media \(min-width: 768px\) \{([\s\S]*?)\n\}/)[1];
+    expect(drawer).toContain("--sheet-pad-top: max(20px, var(--safe-top));");
+    expect(drawer).toContain("--sheet-pad-right: max(20px, var(--safe-right));");
+    expect(drawer).toContain("calc(24px + env(safe-area-inset-bottom))");
+    expect(drawer).toMatch(/\.sheet-close \{ right: var\(--sheet-pad-right\); top: var\(--sheet-pad-top\); \}/);
+  });
 });
