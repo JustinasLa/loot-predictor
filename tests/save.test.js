@@ -109,6 +109,18 @@ describe("parseSavegame", () => {
     expect(() => parseSavegame(JSON.stringify(save))).toThrow("duplicate egg egg_Rare");
   });
 
+  it("ignores invalid unlocked levels on adventures without a chest", () => {
+    const save = {
+      GameSavegame: {
+        CharacterSavegame: { EquipmentChestSavegames: [{ ChestId: 1, Seed: 5 }] },
+        AdventuresSavegame: { AdventureInfos: { Greek: { UnlockedLevel: 150 }, Pirates: { UnlockedLevel: -1 } } },
+      },
+    };
+    expect(parseSavegame(JSON.stringify(save))).toEqual({
+      big: { initialSeed: 5, openedCount: undefined, chestId: 1 },
+    });
+  });
+
   it.each([-1, 1.5, 101, "5", null])("rejects invalid unlocked levels: %s", (UnlockedLevel) => {
     const save = savegame();
     save.Data.GameSavegame.AdventuresSavegame.AdventureInfos.Greek.UnlockedLevel = UnlockedLevel;
