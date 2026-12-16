@@ -24,7 +24,9 @@ Adventure chests let you choose a level per open, and the level you pick for
 open #1 changes every draw after it. So the best route is a search, not a
 per-open choice: a weak first open at a low level can set up a much better
 second one. Vault keys refund an opening, so a path can run deeper than the
-free-openings budget suggests.
+free-openings budget suggests. A default node budget bounds refund-heavy
+searches; callers can pass a different `maxNodes`, and `truncated: true` marks
+a search that hit the budget.
 
 ### Find an item
 

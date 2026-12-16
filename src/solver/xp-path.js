@@ -22,6 +22,9 @@ export async function findOptimalXpPath({
   // No limit by default. Keys can keep refunding openings, so an uncapped
   // search may not terminate on its own. Set a finite cap or use shouldStop.
   maxOpens = Infinity,
+  // Finite node budget by default: high vault rates can refund keys forever,
+  // making the search unbounded even when maxOpens is left at Infinity.
+  maxNodes = 100000,
   onProgress = () => {},
   shouldStop = () => false
 }) {
@@ -30,6 +33,7 @@ export async function findOptimalXpPath({
   validateVaultPercentage(vaultPercentage);
   validateInteger(openings, "openings");
   if (maxOpens !== Infinity) validateInteger(maxOpens, "maximum opens");
+  if (maxNodes !== Infinity) validateInteger(maxNodes, "maxNodes");
   validateCardId(cardId);
   if (!cardId.startsWith("adventure_")) throw new Error("XP search requires an adventure chest");
   const adventureType = cardId.slice("adventure_".length);
@@ -87,6 +91,12 @@ export async function findOptimalXpPath({
       break;
     }
 
+    if (nodesVisited >= maxNodes) {
+      truncated = true;
+      saveBest(current.xp);
+      break;
+    }
+
     const level = levels[current.nextLevel++];
     const result = simulateAdventureChestOpening(
       current.seed, level, eventType, vaultPercentage, cardId
@@ -111,5 +121,5 @@ export async function findOptimalXpPath({
     });
   }
 
-  return { ...best, nodesVisited, truncated, stopped, maxOpens };
+  return { ...best, nodesVisited, truncated, stopped, maxOpens, maxNodes };
 }

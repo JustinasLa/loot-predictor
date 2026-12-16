@@ -120,6 +120,15 @@ describe("XP solver regression coverage", () => {
     expect(result.xp).toBeLessThanOrEqual(cap * 9);
   });
 
+  it("bounds a default refund-heavy search with the node budget", async () => {
+    const solution = await findOptimalXpPath({
+      startSeed: 42, cardId: "adventure_Zeus", maxLevel: 100, openings: 3, vaultPercentage: 20
+    });
+    expect(solution).toMatchObject({ truncated: true, stopped: false, maxNodes: 100000 });
+    expect(solution.nodesVisited).toBe(100000);
+    expect(solution.xp).toBeGreaterThanOrEqual(0);
+  });
+
   it("accepts zero budgets and the deliberate unlimited cap", async () => {
     expect(await findOptimalXpPath({ ...options, openings: 0, maxOpens: Infinity }))
       .toMatchObject({ xp: 0, path: [], nodesVisited: 0, stopped: false, truncated: false });
