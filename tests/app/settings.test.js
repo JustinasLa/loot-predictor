@@ -128,6 +128,16 @@ describe("settings sheet", () => {
     }
   });
 
+  it("keeps the last valid key drop and count while another field is invalid", async () => {
+    await init(restored({ ui: { cardId: "adventure_Zeus", count: "50", vault: "35" } }));
+    input("#vault", 150);
+    input("#count", 7);
+    expect(stored().ui).toMatchObject({ count: "7", vault: "35" });
+    input("#count", 0);
+    input("#vault", 20);
+    expect(stored().ui).toMatchObject({ count: "7", vault: "20" });
+  });
+
   it("steps the vault chance with the +/- buttons and updates the preview", async () => {
     await init(restored({ ui: { cardId: "adventure_Zeus" } }));
     const before = $("#out").textContent;
