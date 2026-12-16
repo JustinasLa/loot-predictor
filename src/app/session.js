@@ -10,6 +10,10 @@ import { invalidateXp } from "./xp-planner.js";
 import { invalidateFind, resetItemFilters, syncFindPanel } from "./find.js";
 import { showTab, enterBoxScreen } from "./navigation.js";
 
+// Last valid values, so a field mid-edit (or invalid) doesn't overwrite the
+// preference saved before it.
+const lastUi = { count: "5", vault: "0" };
+
 export const IMPORT_ERRORS = {
   noBoxes: "No boxes found in this save.",
   badFile: "That's not an Eatventure save.",
@@ -29,10 +33,10 @@ function readSave(file) {
 }
 
 export function persist() {
-  let count = "5";
-  let vault = "0";
-  try { count = String(previewCount()); } catch { /* keep a valid preference while an input is being edited */ }
-  try { vault = String(vaultValue()); } catch { /* keep a valid preference while an input is being edited */ }
+  let count = lastUi.count;
+  let vault = lastUi.vault;
+  try { count = String(previewCount()); lastUi.count = count; } catch { /* keep the last valid preference while an input is being edited */ }
+  try { vault = String(vaultValue()); lastUi.vault = vault; } catch { /* keep the last valid preference while an input is being edited */ }
   storage.save({
     saved: state.saved,
     live: state.live,
@@ -147,8 +151,14 @@ function restore() {
   const ui = cached.ui ?? {};
   state.cardId = ui.cardId && state.live[ui.cardId] ? ui.cardId : Object.keys(state.saved)[0];
   state.filename = ui.filename || "savegame";
-  if (ui.count) $("#count").value = ui.count;
-  if (ui.vault) $("#vault").value = ui.vault;
+  if (ui.count) {
+    lastUi.count = String(ui.count);
+    $("#count").value = ui.count;
+  }
+  if (ui.vault) {
+    lastUi.vault = String(ui.vault);
+    $("#vault").value = ui.vault;
+  }
   enableControls();
   showTab(ui.tab);
   refresh();
