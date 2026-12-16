@@ -12,7 +12,11 @@ export function numberField(selector, validate, fallback) {
   const value = field.value.trim();
   if (value === "" && fallback !== undefined) return fallback;
   if (value === "") throw new Error("Enter a value for " + label + ".");
-  return validate(Number(value));
+  const numeric = Number(value);
+  const result = validate(numeric);
+  if (field.max !== "" && numeric > Number(field.max)) throw new Error(`${label} must be at most ${field.max}.`);
+  if (field.min !== "" && numeric < Number(field.min)) throw new Error(`${label} must be at least ${field.min}.`);
+  return result;
 }
 
 export const positiveInteger = (value) => validateInteger(value, "openings", 1);

@@ -104,4 +104,14 @@ describe("numeric controls", () => {
     expect($("#find-out .error-box")).not.toBeNull();
     expect($("#find-run").disabled).toBe(false);
   });
+
+  it("rejects Find max opens above the field maximum without searching", async () => {
+    await init(restored({ ui: { cardId: "adventure_Zeus" } }));
+    target("Ring_Bronze");
+    input("#find-maxdepth", 500);
+    dispatch("#find-run");
+    expect(findModule.findAllPathsAsync).not.toHaveBeenCalled();
+    expect($("#find-out .error-box").textContent).toContain("Find: max opens must be at most 40");
+    expect($("#find-picked-names").textContent).toContain("Ring");
+  });
 });
