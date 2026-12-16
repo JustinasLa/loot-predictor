@@ -50,3 +50,10 @@ export function showToast(text, doc = document, options = {}) {
   timer = setTimeout(hide, ms);
   return toast;
 }
+
+/** Removes any visible toast and cancels its hide timer. */
+export function dismissToast(doc = document) {
+  clearTimeout(timer);
+  timer = null;
+  doc.getElementById("toast-region")?.replaceChildren();
+}

@@ -10,7 +10,7 @@ vi.mock("../../src/solver/find-items.js", async (importOriginal) => {
   return { ...actual, findAllPathsAsync: vi.fn(actual.findAllPathsAsync), findItemLinearAsync: vi.fn(actual.findItemLinearAsync) };
 });
 
-import { $, $$, stored, dispatch, input, markOpened, init, upload, restored, setupApp } from "../helpers/app-harness.js";
+import { $, $$, stored, dispatch, input, chest, markOpened, init, upload, restored, setupApp } from "../helpers/app-harness.js";
 import { predictChain } from "../../src/loot/simulate.js";
 
 setupApp();
@@ -110,6 +110,18 @@ describe("marking openings", () => {
     const after = stored().live.big;
     undo.click();
     expect(stored().live.big).toEqual(after);
+  });
+
+  it("dismisses Undo when switching boxes and leaves the previous box untouched", async () => {
+    await init(restored());
+    markOpened(1);
+    const undo = $("#toast-region .toast-undo");
+    expect(undo).not.toBeNull();
+    chest("egg_Rare");
+    expect($("#toast-region .toast-undo")).toBeNull();
+    undo.click();
+    expect(stored().live.big.opened).toBe(1);
+    expect(stored().live.egg_Rare.opened).toBe(0);
   });
 
   it("opens through an upcoming card, accepts integer seeds and validates custom counts", async () => {
