@@ -4,6 +4,34 @@ import { join } from 'node:path';
 import { defineConfig } from 'vite';
 import tailwindcss from '@tailwindcss/vite';
 
+// Production only: the dev server needs inline scripts and websockets for HMR.
+// GitHub Pages can't send headers, so the policy ships as a meta tag.
+const CSP = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self'",
+  "img-src 'self' data:",
+  "font-src 'self'",
+  "connect-src 'self'",
+  "worker-src 'self'",
+  "object-src 'none'",
+  "base-uri 'none'",
+  "form-action 'none'",
+].join('; ');
+
+function contentSecurityPolicy() {
+  return {
+    name: 'content-security-policy',
+    apply: 'build',
+    // Right after the charset, before any icon, stylesheet or script it governs.
+    transformIndexHtml(html) {
+      const charset = '<meta charset="utf-8" />';
+      if (!html.includes(charset)) throw new Error('index.html lost the charset meta the CSP is placed after');
+      return html.replace(charset, `${charset}\n    <meta http-equiv="Content-Security-Policy" content="${CSP}" />`);
+    },
+  };
+}
+
 // Fills the precache list into the copied public/sw.js. Other font subsets
 // and item art are cached at runtime, when the page first needs them.
 const PUBLIC_PRECACHE = ['manifest.webmanifest', 'icons/favicon-32.png', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png'];
@@ -32,5 +60,5 @@ function precacheServiceWorker() {
 // and from a repo subpath (GitHub Pages: /loot-predictor/).
 export default defineConfig({
   base: './',
-  plugins: [tailwindcss(), precacheServiceWorker()],
+  plugins: [tailwindcss(), contentSecurityPolicy(), precacheServiceWorker()],
 });
