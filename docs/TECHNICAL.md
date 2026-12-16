@@ -24,7 +24,10 @@ Adventure chests let you choose a level per open, and the level you pick for
 open #1 changes every draw after it. So the best route is a search, not a
 per-open choice: a weak first open at a low level can set up a much better
 second one. Vault keys refund an opening, so a path can run deeper than the
-free-openings budget suggests.
+free-openings budget suggests. With a high vault percentage, refunds can make
+that tree endless, so `findOptimalXpPath` stops after 10,000,000 simulated
+openings unless `maxNodes` is supplied, marks the result `truncated` and
+returns the best route found so far.
 
 ### Find an item
 

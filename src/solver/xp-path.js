@@ -4,6 +4,11 @@ import { getItemXp } from "../loot/xp.js";
 import { validateCardId, validateInteger, validateLevel, validateSeed, validateVaultPercentage } from "../validation.js";
 import { yieldToHost } from "./yield-to-host.js";
 
+// Keys can refund openings forever once several levels each have a fair key
+// chance, so the search needs a finite default budget (about a minute in a
+// browser). It covers every 5-level search up to 9 openings.
+export const DEFAULT_XP_MAX_NODES = 10000000;
+
 // Find the replay order that banks the most XP from a fixed seed.
 //
 // Because the seed advances deterministically, the level you pick for open #1
@@ -19,9 +24,9 @@ export async function findOptimalXpPath({
   maxLevel,
   vaultPercentage = 0,
   openings,
-  // No limit by default. Keys can keep refunding openings, so an uncapped
-  // search may not terminate on its own. Set a finite cap or use shouldStop.
+  // No depth limit by default; maxNodes bounds refunded searches instead.
   maxOpens = Infinity,
+  maxNodes = DEFAULT_XP_MAX_NODES,
   onProgress = () => {},
   shouldStop = () => false
 }) {
@@ -30,6 +35,7 @@ export async function findOptimalXpPath({
   validateVaultPercentage(vaultPercentage);
   validateInteger(openings, "openings");
   if (maxOpens !== Infinity) validateInteger(maxOpens, "maximum opens");
+  if (maxNodes !== Infinity) validateInteger(maxNodes, "maximum nodes");
   validateCardId(cardId);
   if (!cardId.startsWith("adventure_")) throw new Error("XP search requires an adventure chest");
   const adventureType = cardId.slice("adventure_".length);
@@ -86,6 +92,11 @@ export async function findOptimalXpPath({
       saveBest(current.xp);
       break;
     }
+    if (nodesVisited >= maxNodes) {
+      truncated = true;
+      saveBest(current.xp);
+      break;
+    }
 
     const level = levels[current.nextLevel++];
     const result = simulateAdventureChestOpening(
@@ -111,5 +122,5 @@ export async function findOptimalXpPath({
     });
   }
 
-  return { ...best, nodesVisited, truncated, stopped, maxOpens };
+  return { ...best, nodesVisited, truncated, stopped, maxOpens, maxNodes };
 }
