@@ -59,7 +59,7 @@ reports alongside it. CI runs the same coverage check before building.
 
 ## CLI
 
-    node tools/predict.mjs <savegame.json> [cardId] [count]
+    node tools/predict.mjs <savegame.json> [cardId] [count] [--vault 0-100] [--level 1-100] [--json]
 
 With no `cardId`, it lists every chest and egg in the save:
 
@@ -101,6 +101,12 @@ vault percentage is high enough for a key to drop:
         Equipment: Ring_Onion (Rare)
         [keyRoll 14]
         -> nextSeed 1814281912
+
+Adventure predictions accept `--vault <0-100>` to set the key drop chance and
+`--level <1-100>` to replay at a different level than the save's unlocked level.
+`--json` prints the `predictChain` result as JSON for scripting that last jump.
+
+    $ node tools/predict.mjs savegame.json adventure_Zeus 1 --vault 100 --level 1 --json
 
 ## Library use
 
