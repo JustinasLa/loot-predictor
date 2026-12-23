@@ -13,8 +13,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Every line in package.json "engines"; 22.12 is that line's minimum.
-        node-version: ["22.12", "24", "26"]
+        # Every line in package.json "engines"; 22.22.2 is that line's minimum.
+        node-version: ["22.22.2", "24", "26"]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

@@ -6,7 +6,7 @@ By contributing, you agree that your contribution is licensed under the project'
 
 ## Before you open a pull request
 
-Use Node.js 24 LTS (22.12+ and 26+ also work).
+Use Node.js 24 LTS, 24.15 or later (22.22.2+ and 26+ also work).
 
     npm ci
     npm run test:coverage

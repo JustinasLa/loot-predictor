@@ -44,7 +44,7 @@ throws before any simulation. Targets match item IDs across all listed rarities.
 
 ## Run
 
-Use Node.js 24 LTS. The tooling also supports Node.js 22 (22.12 or later)
+Use Node.js 24 LTS (24.15 or later). The tooling also supports Node.js 22 (22.22.2 or later)
 and Node.js 26 or later.
 
     npm ci
