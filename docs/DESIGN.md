@@ -284,7 +284,7 @@ A `.panel` (`<article>`) that represents one opening. The box header already nam
 
 - Layout: `[–] [ 25 ] [+]`.
   - Minus and plus are `.icon-btn.btn--primary`, 48px, `--lip:4px`.
-  - The middle is the real `<input type=number>`, 72x48px, centred 22px/800, on `--panel-row` with a 3px `--divider` border and no spin buttons.
+  - The middle is the real `<input type=number>`, 72x48px, centred 22px/800, on `--panel-row` with a 3px `--ink-muted` border and no spin buttons.
   - A visible `<label>` sits above or beside it (numeric inputs must keep a real `<label>`).
 - Wired by `initSteppers(root)` from `src/ui/components/stepper.js`. The buttons carry `data-step-for="<inputId>"` and `data-step="-1|1"`.
 - On click, the value is stepped (an empty field starts from `min`), clamped to the input's `min`/`max`, set, and then `input` and `change` events are dispatched, so existing handlers run unchanged.

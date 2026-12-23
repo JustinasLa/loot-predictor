@@ -270,7 +270,8 @@
   font: 800 22px/1 var(--font-ui);
   color: var(--ink);
   background: var(--panel-row);
-  border: 3px solid var(--divider);
+  /* --ink-muted: the outline must reach 3:1 on white and on --panel-row. */
+  border: 3px solid var(--ink-muted);
   border-radius: 12px;
   -moz-appearance: textfield;
   appearance: textfield;
